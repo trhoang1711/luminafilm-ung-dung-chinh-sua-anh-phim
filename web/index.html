@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>LuminaFilm</title>
+<meta name="claude:search" content="Ứng dụng chỉnh màu ảnh LuminaFilm: chọn ảnh, chạm một màu phim, kéo cường độ rồi lưu. Có màu Fujifilm, Kodak, Hot Trend, Tết, Đà Lạt, Vintage, Việt Nam, cùng sương mù, hoa đào, hoa mai, hạt phim, khung Polaroid. Giao diện phòng tối nền đen. Photo editor, film filter app, film simulation.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LuminaFilm">
+<style>
+:root { color-scheme: dark; --dim: #a3a3a3; --line: #2b2b2b; }
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: #000; color: #fff; font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+button, .btn { font: inherit; color: inherit; background: none; border: 0; padding: 0 14px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+button:focus-visible, input:focus-visible, .btn:focus-within { outline: 2px solid #fff; outline-offset: 2px; }
+button:disabled { opacity: .45; }
+.solid { background: #fff; color: #000; border-radius: 22px; font-weight: 600; }
+.vh { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+
+#app { height: 100%; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+header { display: flex; align-items: center; gap: 8px; padding: 6px 16px; }
+h1 { font-size: 17px; font-weight: 600; margin: 0 auto 0 0; }
+#stage { position: relative; overflow: hidden; touch-action: none; -webkit-touch-callout: none; }
+#view { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.tag { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: #000b; border-radius: 14px; padding: 4px 12px; font-size: 13px; pointer-events: none; white-space: nowrap; }
+
+#panel { display: flex; flex-direction: column; padding-top: 6px; }
+.slider { padding: 0 20px; }
+.slider div { display: flex; justify-content: space-between; font-size: 14px; color: var(--dim); }
+.slider output { color: #fff; font-variant-numeric: tabular-nums; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 40px; margin: 0; background: none; touch-action: pan-y; }
+input[type=range]::-webkit-slider-runnable-track { height: 2px; background: #5a5a5a; }
+input[type=range]::-moz-range-track { height: 2px; background: #5a5a5a; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -12px; border-radius: 50%; background: #fff; }
+input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: #fff; }
+input[type=range]:disabled { opacity: .3; }
+.row { display: flex; overflow-x: auto; scrollbar-width: none; }
+.row::-webkit-scrollbar { display: none; }
+.row > * { flex: none; }
+.groups { padding: 0 8px; }
+.groups button { padding: 0 10px; min-height: 40px; font-size: 14px; color: var(--dim); }
+.groups [aria-pressed=true], nav [aria-pressed=true] { color: #fff; font-weight: 600; }
+.films { gap: 10px; padding: 2px 16px 6px; height: 118px; }
+.film { flex-direction: column; justify-content: flex-start; gap: 5px; width: 74px; padding: 0; white-space: normal; font-size: 13px; line-height: 1.15; color: var(--dim); }
+.film canvas, .film span { flex: none; width: 74px; height: 74px; border-radius: 6px; background: #1a1a1a; display: grid; place-items: center; font-size: 26px; color: #fff; }
+.film[aria-pressed=true] { color: #fff; }
+.film[aria-pressed=true] canvas { box-shadow: 0 0 0 2px #000 inset, 0 0 0 2px #fff; }
+.chips { gap: 8px; padding: 10px 16px; height: 158px; flex-wrap: wrap; align-content: flex-start; overflow-y: auto; }
+.chips button { border-radius: 20px; min-height: 40px; background: #1c1c1c; font-size: 14px; gap: 6px; }
+.chips [aria-pressed=true] { background: #fff; color: #000; }
+.chips b { font-weight: 600; font-variant-numeric: tabular-nums; }
+nav { display: flex; border-top: 1px solid var(--line); }
+nav button { flex: 1; color: var(--dim); font-size: 15px; min-height: 48px; }
+
+#sheet { position: fixed; inset: 0; background: #000; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); gap: 12px; text-align: center; }
+#sheet p { margin: 0; } #sheet small { color: var(--dim); font-size: 14px; }
+#sheet img { max-width: 100%; max-height: 100%; margin: auto; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
+#sheet footer { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+#toast { position: fixed; top: calc(60px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); background: #fff; color: #000; border-radius: 18px; padding: 10px 16px; font-size: 15px; }
+
+@media (min-width: 860px) {
+  #app { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 372px; }
+  header { grid-column: 1 / -1; }
+  #panel { border-left: 1px solid var(--line); min-height: 0; }
+  nav { order: -1; border: 0; margin-bottom: 14px; }
+  .tab { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .groups { flex-wrap: wrap; flex: none; padding: 0 10px; }
+  .films { height: auto; flex: 1; flex-wrap: wrap; align-content: flex-start; overflow-y: auto; gap: 14px 11px; padding: 8px 20px 20px; }
+  .chips { height: auto; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>LuminaFilm</h1>
+    <claude-share></claude-share>
+    <label class="btn" id="pick"><span>Chọn ảnh</span><input class="vh" id="file" type="file" accept="image/*"></label>
+    <button class="solid" id="save">Lưu</button>
+  </header>
+  <main id="stage" aria-label="Ảnh đang chỉnh. Nhấn giữ để xem ảnh gốc.">
+    <canvas id="view"></canvas>
+    <div class="tag" id="tag"></div>
+  </main>
+  <section id="panel">
+    <div class="tab" id="tab-film">
+      <div class="slider"><div><label for="intensity">Cường độ</label><output id="intensity-out"></output></div><input type="range" id="intensity" min="0" max="100" step="1"></div>
+      <div class="row groups" id="groups"></div>
+      <div class="row films" id="films"></div>
+    </div>
+    <div class="tab" id="tab-adjust" hidden>
+      <div class="slider"><div><label for="amount" id="amount-label"></label><output id="amount-out"></output></div><input type="range" id="amount" step="1"></div>
+      <div class="row chips" id="chips"></div>
+    </div>
+    <nav id="tabs"></nav>
+  </section>
+</div>
+<div id="sheet" hidden role="dialog" aria-label="Lưu ảnh">
+  <p>Nhấn giữ vào ảnh, chọn “Lưu vào Ảnh”<br><small id="sheet-info"></small></p>
+  <img id="result" alt="Ảnh đã lên màu">
+  <footer><button class="solid" id="share" hidden>Chia sẻ</button><button class="solid" id="download" hidden>Tải xuống</button><button id="close">Quay lại chỉnh</button></footer>
+</div>
+<div id="toast" role="status" hidden></div>
+<input class="vh" id="lut-file" type="file" tabindex="-1" aria-hidden="true">
+
+<script id="color">
+// ===== Lõi màu: chuyển từ bản Swift, đã đối chiếu từng điểm LUT với bản gốc =====
+// look: wb cân bằng trắng, ev phơi sáng, m color matrix (mỗi hàng tổng 1), master/red/green/blue tone curve,
+// bands { dải màu: [xoay hue, nhân bão hoà, nhân sáng] }, sat, sh/hi ám màu Oklab vùng tối/sáng, skin bảo vệ da, mono đen trắng, tone nhuộm màu ảnh đen trắng.
+const RECIPES = [
+  { id: "fuji.classic-chrome", name: "Classic Chrome", group: "Fujifilm", grain: 0.12, halation: 0, bloom: 0,
+    look: { m: [[0.94, 0.05, 0.01], [0.03, 0.93, 0.04], [0.01, 0.07, 0.92]], master: [[0, 0.01], [0.12, 0.075], [0.3, 0.255], [0.5, 0.49], [0.75, 0.775], [1, 0.975]], blue: [[0, 0.012], [0.5, 0.505], [1, 0.98]], bands: {red: [4, 0.82, 0.96], orange: [0, 0.86, 1], yellow: [-5, 0.72, 0.97], green: [10, 0.62, 0.92], aqua: [6, 0.75, 0.94], blue: [-8, 0.8, 0.9], purple: [0, 0.75, 1], magenta: [0, 0.75, 1]}, sat: 0.92, sh: [-0.004, -0.008], hi: [0.0, 0.004], skin: 0.45 } },
+  { id: "fuji.classic-neg", name: "Classic Neg", group: "Fujifilm", grain: 0.2, halation: 0, bloom: 0,
+    look: { m: [[0.95, 0.05, 0], [0.03, 0.94, 0.03], [0, 0.08, 0.92]], master: [[0, 0.02], [0.1, 0.065], [0.28, 0.225], [0.5, 0.505], [0.72, 0.775], [1, 0.97]], red: [[0, 0], [0.25, 0.235], [0.6, 0.615], [1, 1]], green: [[0, 0.012], [0.25, 0.258], [0.6, 0.6], [1, 0.985]], blue: [[0, 0.02], [0.25, 0.262], [0.6, 0.59], [1, 0.955]], bands: {red: [3, 1.05, 0.96], orange: [-3, 0.95, 1], yellow: [-6, 0.8, 1], green: [16, 0.66, 0.9], aqua: [-4, 0.85, 0.93], blue: [-14, 0.78, 0.92], purple: [0, 0.8, 1], magenta: [6, 0.9, 1]}, sh: [-0.018, -0.006], hi: [0.006, 0.008], skin: 0.5 } },
+  { id: "fuji.classic-cuban", name: "Classic Cuban Neg", group: "Fujifilm", grain: 0.25, halation: 0, bloom: 0.08,
+    look: { wb: [1.09, 1.0, 0.86], ev: 0.1, m: [[0.97, 0.03, 0], [0.04, 0.94, 0.02], [0, 0.1, 0.9]], master: [[0, 0.035], [0.12, 0.1], [0.3, 0.27], [0.5, 0.525], [0.75, 0.8], [1, 0.97]], blue: [[0, 0.03], [0.3, 0.3], [0.7, 0.66], [1, 0.91]], bands: {red: [8, 1.12, 1], orange: [4, 1.12, 1.02], yellow: [-12, 1.12, 1.01], green: [14, 0.8, 0.94], aqua: [-6, 1.15, 1], blue: [-34, 1.0, 0.97], purple: [0, 0.75, 1], magenta: [10, 0.9, 1]}, sat: 1.04, sh: [-0.016, 0.004], hi: [0.004, 0.02], skin: 0.45 } },
+  { id: "fuji.nostalgic-neg", name: "Nostalgic Neg", group: "Fujifilm", grain: 0.16, halation: 0, bloom: 0.1,
+    look: { wb: [1.04, 1.0, 0.94], m: [[0.96, 0.04, 0], [0.03, 0.95, 0.02], [0, 0.06, 0.94]], master: [[0, 0.03], [0.12, 0.125], [0.3, 0.31], [0.5, 0.525], [0.75, 0.775], [1, 0.965]], blue: [[0, 0.015], [0.4, 0.39], [0.75, 0.71], [1, 0.9]], bands: {red: [4, 1.05, 1], orange: [3, 1.04, 1], yellow: [-10, 1.0, 1], green: [-8, 0.78, 1], aqua: [0, 0.78, 1], blue: [-10, 0.78, 1], purple: [0, 0.85, 1]}, sh: [0.004, 0.004], hi: [0.009, 0.03], skin: 0.4 } },
+  { id: "fuji.velvia", name: "Velvia 50", group: "Fujifilm", grain: 0.05, halation: 0, bloom: 0,
+    look: { m: [[1.12, -0.09, -0.03], [-0.05, 1.11, -0.06], [-0.02, -0.08, 1.1]], master: [[0, 0], [0.12, 0.075], [0.3, 0.265], [0.5, 0.515], [0.75, 0.81], [1, 1]], bands: {red: [0, 1.1, 1], yellow: [0, 1.1, 1], green: [4, 1.2, 0.96], aqua: [0, 1.12, 1], blue: [5, 1.15, 0.94], magenta: [0, 1.12, 1]}, sat: 1.08, sh: [0.003, -0.004], skin: 0.65 } },
+  { id: "fuji.acros", name: "Acros", group: "Fujifilm", grain: 0.32, halation: 0, bloom: 0,
+    look: { master: [[0, 0.005], [0.12, 0.085], [0.3, 0.27], [0.5, 0.515], [0.72, 0.785], [1, 0.99]], skin: 0, mono: [0.34, 0.52, 0.14] } },
+  { id: "kodak.portra-400", name: "Portra 400", group: "Kodak", grain: 0.14, halation: 0.08, bloom: 0.08,
+    look: { wb: [1.03, 1.0, 0.95], ev: 0.12, m: [[0.95, 0.05, 0], [0.03, 0.95, 0.02], [0.01, 0.06, 0.93]], master: [[0, 0.03], [0.12, 0.135], [0.3, 0.32], [0.5, 0.525], [0.75, 0.76], [1, 0.965]], blue: [[0, 0.01], [0.5, 0.49], [1, 0.955]], bands: {red: [4, 0.92, 1], orange: [0, 0.97, 1.015], yellow: [-6, 0.88, 1], green: [-8, 0.74, 1.01], aqua: [0, 0.8, 1], blue: [-8, 0.8, 1.02], purple: [0, 0.85, 1], magenta: [0, 0.9, 1]}, sh: [-0.002, 0.002], hi: [0.005, 0.011], skin: 0.55 } },
+  { id: "kodak.gold-200", name: "Gold 200", group: "Kodak", grain: 0.22, halation: 0.12, bloom: 0.08,
+    look: { wb: [1.08, 1.0, 0.86], ev: 0.08, m: [[0.99, 0.01, 0], [0.03, 0.96, 0.01], [0, 0.06, 0.94]], master: [[0, 0.025], [0.12, 0.11], [0.3, 0.295], [0.5, 0.53], [0.75, 0.795], [1, 0.975]], blue: [[0, 0.012], [0.4, 0.385], [1, 0.92]], bands: {red: [5, 1.1, 1], orange: [4, 1.1, 1], yellow: [-8, 1.15, 1.01], green: [-6, 0.9, 1], aqua: [0, 0.92, 1], blue: [-6, 0.95, 1], purple: [0, 0.85, 1]}, sat: 1.04, sh: [0.004, 0.006], hi: [0.004, 0.022], skin: 0.45 } },
+  { id: "kodak.ultramax-400", name: "Ultramax 400", group: "Kodak", grain: 0.28, halation: 0.12, bloom: 0,
+    look: { wb: [1.03, 1.0, 0.96], m: [[1.05, -0.04, -0.01], [-0.02, 1.04, -0.02], [-0.01, -0.03, 1.04]], master: [[0, 0.02], [0.12, 0.09], [0.3, 0.275], [0.5, 0.52], [0.75, 0.805], [1, 0.98]], bands: {red: [2, 1.12, 1], orange: [0, 1.05, 1], yellow: [-5, 1.08, 1], green: [4, 0.98, 0.97], aqua: [6, 1.1, 1], blue: [4, 1.25, 0.95], purple: [0, 1.0, 1]}, sat: 1.05, sh: [-0.005, -0.005], hi: [0.004, 0.011], skin: 0.55 } },
+  { id: "kodak.cinestill-800t", name: "CineStill 800T", group: "Kodak", grain: 0.36, halation: 0.85, bloom: 0.2,
+    look: { wb: [0.8, 0.98, 1.3], ev: 0.12, m: [[0.95, 0.04, 0.01], [0.02, 0.95, 0.03], [0.01, 0.06, 0.93]], master: [[0, 0.025], [0.12, 0.115], [0.3, 0.3], [0.5, 0.52], [0.75, 0.78], [1, 0.97]], bands: {red: [4, 1.15, 1], orange: [0, 1.05, 1], yellow: [0, 0.92, 1], green: [14, 0.85, 1], aqua: [0, 1.05, 1], blue: [-10, 0.95, 1], purple: [0, 0.95, 1]}, sh: [-0.014, -0.014], hi: [0.0, 0.003], skin: 0.3 } },
+  { id: "trend.ricoh-positive", name: "Ricoh GR Positive", group: "Hot Trend", grain: 0.12, halation: 0, bloom: 0,
+    look: { m: [[1.07, -0.05, -0.02], [-0.03, 1.06, -0.03], [-0.01, -0.05, 1.06]], master: [[0, 0], [0.12, 0.06], [0.3, 0.235], [0.5, 0.5], [0.75, 0.825], [1, 1]], bands: {red: [0, 1.06, 0.96], yellow: [-4, 1.0, 1], green: [5, 0.9, 0.92], aqua: [0, 1.02, 1], blue: [-4, 1.1, 0.9]}, sh: [-0.002, -0.008], hi: [0.0, 0.006], skin: 0.55 } },
+  { id: "trend.ccd-2000s", name: "Vintage CCD 2000s", group: "Hot Trend", grain: 0.2, halation: 0, bloom: 0.28,
+    look: { wb: [0.95, 1.01, 1.07], ev: 0.2, m: [[1.05, -0.04, -0.01], [-0.02, 1.05, -0.03], [0, -0.04, 1.04]], master: [[0, 0.03], [0.12, 0.1], [0.3, 0.295], [0.5, 0.555], [0.72, 0.85], [0.9, 0.985], [1, 1]], bands: {red: [-4, 1.08, 1], orange: [-4, 0.95, 1], yellow: [5, 0.95, 1], green: [6, 0.95, 1], aqua: [0, 1.1, 1], blue: [-6, 1.1, 1]}, sh: [-0.008, -0.014], hi: [-0.007, -0.006], skin: 0.45 } },
+  { id: "trend.airy-korean", name: "Airy Korean Soft", group: "Hot Trend", grain: 0.04, halation: 0, bloom: 0.2,
+    look: { wb: [1.0, 1.0, 1.03], ev: 0.22, master: [[0, 0.06], [0.12, 0.185], [0.3, 0.38], [0.5, 0.58], [0.75, 0.805], [1, 0.985]], bands: {red: [-5, 0.9, 1.02], orange: [-8, 0.8, 1.03], yellow: [0, 0.72, 1.02], green: [8, 0.7, 1.03], aqua: [0, 0.82, 1.02], blue: [-6, 0.82, 1.03]}, sat: 0.95, sh: [0.002, -0.006], hi: [0.005, -0.001], skin: 0.3 } },
+  { id: "trend.moody-tokyo", name: "Moody Tokyo", group: "Hot Trend", grain: 0.32, halation: 0.35, bloom: 0.15,
+    look: { wb: [1.02, 1.0, 0.92], ev: -0.12, m: [[0.94, 0.06, 0], [0.03, 0.94, 0.03], [0, 0.12, 0.88]], master: [[0, 0.025], [0.12, 0.085], [0.3, 0.25], [0.5, 0.485], [0.75, 0.775], [1, 0.95]], blue: [[0, 0.02], [0.5, 0.47], [1, 0.89]], bands: {red: [4, 1.15, 0.96], orange: [0, 1.02, 1], yellow: [-5, 0.95, 1], green: [14, 0.9, 0.92], aqua: [-14, 1.0, 1], blue: [-36, 0.8, 0.92], purple: [0, 0.7, 1]}, sh: [-0.034, 0.006], hi: [0.0, 0.03], skin: 0.4 } },
+  { id: "trend.old-money", name: "Old Money", group: "Hot Trend", grain: 0.12, halation: 0, bloom: 0.06,
+    look: { wb: [1.04, 1.0, 0.92], m: [[0.93, 0.06, 0.01], [0.05, 0.92, 0.03], [0.02, 0.09, 0.89]], master: [[0, 0.035], [0.12, 0.115], [0.3, 0.29], [0.5, 0.51], [0.75, 0.77], [1, 0.955]], bands: {red: [5, 0.82, 0.97], orange: [0, 0.86, 1], yellow: [-10, 0.68, 1], green: [-14, 0.48, 0.94], aqua: [0, 0.42, 1], blue: [0, 0.42, 0.94], purple: [0, 0.5, 1], magenta: [0, 0.65, 1]}, sat: 0.9, sh: [0.005, 0.007], hi: [0.004, 0.017], skin: 0.5 } },
+  // Tết
+  { id: "tet.do-tham", name: "Tết Đỏ Thắm", group: "Tết", grain: 0.08, halation: 0.12, bloom: 0.08, fx: { vignette: 0.15 },
+    look: { wb: [1.05, 1, 0.92], ev: 0.06, m: [[1.06, -0.04, -0.02], [-0.02, 1.03, -0.01], [0, -0.02, 1.02]], master: [[0, 0.015], [0.12, 0.095], [0.3, 0.28], [0.5, 0.52], [0.75, 0.8], [1, 0.98]], bands: { red: [-2, 1.28, 0.98], orange: [0, 1.08, 1.01], yellow: [-8, 1.2, 1.01], green: [4, 0.72, 0.94], aqua: [0, 0.75, 0.95], blue: [-6, 0.7, 0.93], purple: [0, 0.8, 1], magenta: [10, 1.2, 1] }, sh: [0.006, 0.004], hi: [0.004, 0.018], skin: 0.6 } },
+  { id: "tet.hoa-dao", name: "Hoa Đào", group: "Tết", grain: 0.05, halation: 0, bloom: 0.2, fx: { dao: 0.3 },
+    look: { wb: [1.03, 0.99, 1.02], ev: 0.15, master: [[0, 0.045], [0.12, 0.155], [0.3, 0.35], [0.5, 0.555], [0.75, 0.79], [1, 0.98]], bands: { red: [-10, 1.08, 1.02], orange: [-6, 0.9, 1.02], yellow: [-6, 0.75, 1.01], green: [8, 0.62, 0.98], aqua: [0, 0.7, 1], blue: [6, 0.72, 1.01], purple: [14, 0.95, 1.02], magenta: [4, 1.28, 1.02] }, sh: [0.007, -0.004], hi: [0.013, 0.001], skin: 0.5 } },
+  { id: "tet.mai-vang", name: "Mai Vàng", group: "Tết", grain: 0.06, halation: 0.05, bloom: 0.12, fx: { mai: 0.3 },
+    look: { wb: [1.06, 1.01, 0.88], ev: 0.12, master: [[0, 0.025], [0.12, 0.125], [0.3, 0.315], [0.5, 0.54], [0.75, 0.8], [1, 0.98]], bands: { red: [2, 1.1, 1], orange: [6, 1.12, 1.01], yellow: [-4, 1.32, 1.02], green: [-4, 1.02, 0.98], aqua: [0, 0.85, 1], blue: [-6, 0.8, 1], purple: [0, 0.8, 1] }, sh: [0.002, 0.006], hi: [-0.001, 0.026], skin: 0.55 } },
+  { id: "tet.cho-hoa", name: "Chợ Hoa", group: "Tết", grain: 0.1, halation: 0, bloom: 0.04,
+    look: { wb: [1.03, 1, 0.97], ev: 0.08, m: [[1.08, -0.06, -0.02], [-0.03, 1.07, -0.04], [-0.01, -0.06, 1.07]], master: [[0, 0.02], [0.12, 0.105], [0.3, 0.3], [0.5, 0.53], [0.75, 0.8], [1, 0.985]], bands: { red: [0, 1.15, 1], yellow: [-4, 1.15, 1.01], green: [2, 1.05, 0.98], blue: [0, 1.05, 0.98], purple: [0, 1.12, 1], magenta: [0, 1.2, 1] }, sat: 1.05, hi: [0.003, 0.009], skin: 0.65 } },
+  { id: "tet.giao-thua", name: "Giao Thừa", group: "Tết", grain: 0.18, halation: 0.4, bloom: 0.25, fx: { bokeh: 0.3, vignette: 0.25 },
+    look: { wb: [1.06, 1, 0.92], ev: 0.15, master: [[0, 0.015], [0.12, 0.095], [0.3, 0.29], [0.5, 0.53], [0.75, 0.79], [1, 0.97]], bands: { red: [2, 1.2, 1], orange: [4, 1.15, 1.02], yellow: [-10, 1.15, 1.02], green: [8, 0.75, 0.94], blue: [8, 0.95, 0.92], purple: [0, 1, 0.95] }, sh: [0.006, -0.014], hi: [0.004, 0.022], skin: 0.5 } },
+  { id: "tet.ao-dai", name: "Áo Dài", group: "Tết", grain: 0.04, halation: 0, bloom: 0.16,
+    look: { wb: [1.02, 1, 0.98], ev: 0.17, master: [[0, 0.035], [0.12, 0.14], [0.3, 0.335], [0.5, 0.55], [0.75, 0.79], [1, 0.985]], bands: { red: [0, 1.06, 1], orange: [-4, 0.88, 1.02], yellow: [-4, 0.85, 1.01], green: [-4, 0.62, 1], aqua: [0, 0.75, 1], blue: [-4, 0.75, 1.01], magenta: [0, 1.05, 1.01] }, sh: [0.002, 0.001], hi: [0.005, 0.005], skin: 0.45 } },
+
+  // Đà Lạt
+  { id: "dalat.mua-dong", name: "Mùa Đông", group: "Đà Lạt", grain: 0.12, halation: 0, bloom: 0.12, fx: { fog: 0.3 },
+    look: { wb: [0.94, 1, 1.09], ev: 0.05, m: [[0.93, 0.06, 0.01], [0.03, 0.93, 0.04], [0.02, 0.07, 0.91]], master: [[0, 0.05], [0.12, 0.14], [0.3, 0.31], [0.5, 0.505], [0.75, 0.745], [1, 0.95]], bands: { red: [0, 0.9, 1], orange: [0, 0.82, 1], yellow: [6, 0.6, 0.99], green: [18, 0.55, 0.94], aqua: [6, 0.75, 0.98], blue: [-6, 0.78, 0.98], purple: [0, 0.8, 1] }, sat: 0.92, sh: [-0.009, -0.014], hi: [-0.003, -0.006], skin: 0.5 } },
+  { id: "dalat.suong-som", name: "Sương Sớm", group: "Đà Lạt", grain: 0.08, halation: 0, bloom: 0.3, fx: { fog: 0.55 },
+    look: { wb: [1.02, 1, 0.99], ev: 0.12, master: [[0, 0.085], [0.12, 0.195], [0.3, 0.37], [0.5, 0.555], [0.75, 0.77], [1, 0.965]], bands: { red: [0, 0.85, 1], yellow: [-4, 0.72, 1.01], green: [8, 0.6, 1], aqua: [0, 0.7, 1], blue: [-6, 0.68, 1.02] }, sat: 0.92, sh: [-0.004, -0.009], hi: [0.004, 0.011], skin: 0.45 } },
+  { id: "dalat.rung-thong", name: "Rừng Thông", group: "Đà Lạt", grain: 0.18, halation: 0, bloom: 0.05, fx: { fog: 0.12, vignette: 0.25 },
+    look: { wb: [0.98, 1.01, 0.99], ev: -0.08, m: [[0.95, 0.05, 0], [0.02, 0.96, 0.02], [0.01, 0.09, 0.9]], master: [[0, 0.025], [0.12, 0.09], [0.3, 0.255], [0.5, 0.48], [0.75, 0.76], [1, 0.95]], bands: { red: [4, 0.95, 0.98], orange: [0, 0.92, 1], yellow: [10, 0.75, 0.96], green: [18, 0.85, 0.88], aqua: [-8, 0.8, 0.93], blue: [-14, 0.65, 0.95] }, sh: [-0.018, 0.001], hi: [0.001, 0.012], skin: 0.55 } },
+  { id: "dalat.da-quy", name: "Dã Quỳ", group: "Đà Lạt", grain: 0.1, halation: 0.05, bloom: 0.1,
+    look: { wb: [1.05, 1, 0.9], ev: 0.08, master: [[0, 0.02], [0.12, 0.11], [0.3, 0.3], [0.5, 0.53], [0.75, 0.8], [1, 0.975]], bands: { red: [6, 1.05, 1], orange: [6, 1.12, 1.01], yellow: [-12, 1.35, 1.01], green: [6, 0.8, 0.93], aqua: [0, 1, 1], blue: [-6, 1.05, 0.96] }, sh: [-0.007, -0.004], hi: [0.003, 0.018], skin: 0.55 } },
+  { id: "dalat.doi-che", name: "Hoàng Hôn Đồi Chè", group: "Đà Lạt", grain: 0.12, halation: 0.2, bloom: 0.22, fx: { leak: 0.2 },
+    look: { wb: [1.13, 0.99, 0.84], ev: 0.05, master: [[0, 0.03], [0.12, 0.115], [0.3, 0.29], [0.5, 0.51], [0.75, 0.775], [1, 0.965]], bands: { red: [6, 1.12, 1], orange: [2, 1.12, 1.01], yellow: [-14, 1.1, 1], green: [-6, 0.82, 0.95], aqua: [0, 0.8, 1], blue: [14, 0.8, 0.98], purple: [10, 1, 1] }, sh: [0.008, -0.011], hi: [0.014, 0.022], skin: 0.4 } },
+  { id: "dalat.pho-dem", name: "Phố Đêm Đà Lạt", group: "Đà Lạt", grain: 0.26, halation: 0.45, bloom: 0.25, fx: { fog: 0.15 },
+    look: { wb: [0.92, 0.99, 1.13], ev: 0.15, master: [[0, 0.03], [0.12, 0.12], [0.3, 0.3], [0.5, 0.515], [0.75, 0.77], [1, 0.96]], bands: { red: [4, 1.08, 1], orange: [2, 1.15, 1.02], yellow: [-8, 1.05, 1.02], green: [16, 0.75, 0.94], blue: [-4, 0.95, 0.95] }, sh: [-0.008, -0.02], hi: [0.004, 0.012], skin: 0.4 } },
+
+  // Vintage
+  { id: "vintage.kodachrome", name: "Kodachrome 64", group: "Vintage", grain: 0.12, halation: 0.05, bloom: 0, fx: { vignette: 0.15 },
+    look: { wb: [1.04, 1, 0.95], ev: -0.04, m: [[1.09, -0.07, -0.02], [-0.02, 1.04, -0.02], [0, -0.03, 1.03]], master: [[0, 0.005], [0.12, 0.07], [0.3, 0.25], [0.5, 0.505], [0.75, 0.8], [1, 0.98]], bands: { red: [-2, 1.2, 0.95], orange: [0, 1.02, 1], yellow: [-8, 1.08, 1], green: [6, 0.78, 0.9], aqua: [6, 0.95, 0.94], blue: [-4, 1.02, 0.88] }, sh: [0.004, 0.001], hi: [0.003, 0.011], skin: 0.5 } },
+  { id: "vintage.polaroid", name: "Polaroid 600", group: "Vintage", grain: 0.14, halation: 0, bloom: 0.25, fx: { vignette: 0.2, leak: 0.12 },
+    look: { wb: [1.03, 1.01, 0.93], ev: 0.12, m: [[0.93, 0.06, 0.01], [0.04, 0.92, 0.04], [0.02, 0.1, 0.88]], master: [[0, 0.085], [0.12, 0.17], [0.3, 0.34], [0.5, 0.55], [0.75, 0.785], [1, 0.945]], bands: { red: [6, 0.95, 1], yellow: [0, 0.85, 1], green: [12, 0.65, 0.98], aqua: [-6, 0.85, 1], blue: [-20, 0.72, 1] }, sat: 0.94, sh: [-0.009, -0.008], hi: [0.001, 0.024], skin: 0.4 } },
+  { id: "vintage.70s", name: "Thập Niên 70", group: "Vintage", grain: 0.28, halation: 0.12, bloom: 0.12, fx: { vignette: 0.25 },
+    look: { wb: [1.12, 1, 0.8], ev: 0.05, m: [[0.96, 0.04, 0], [0.06, 0.92, 0.02], [0.02, 0.12, 0.86]], master: [[0, 0.06], [0.12, 0.14], [0.3, 0.31], [0.5, 0.52], [0.75, 0.765], [1, 0.935]], bands: { red: [10, 1.05, 1], orange: [4, 1.08, 1], yellow: [-12, 1, 0.99], green: [-18, 0.7, 0.95], aqua: [0, 0.6, 1], blue: [-20, 0.55, 0.98], purple: [0, 0.6, 1] }, sh: [0.012, 0.011], hi: [0.006, 0.026], skin: 0.3 } },
+  { id: "vintage.super-8", name: "Super 8", group: "Vintage", grain: 0.6, halation: 0.3, bloom: 0.2, fx: { dust: 0.4, vignette: 0.45, leak: 0.15 },
+    look: { wb: [1.09, 1, 0.87], ev: 0.05, master: [[0, 0.035], [0.12, 0.105], [0.3, 0.285], [0.5, 0.53], [0.75, 0.81], [1, 0.96]], bands: { red: [4, 1.15, 1], orange: [2, 1.08, 1], yellow: [-8, 1.05, 1], green: [8, 0.8, 0.94], blue: [-16, 0.85, 0.96] }, sh: [-0.008, 0.006], hi: [0.003, 0.022], skin: 0.35 } },
+  { id: "vintage.phai-mau", name: "Ảnh Phai Màu", group: "Vintage", grain: 0.2, halation: 0, bloom: 0.08, fx: { dust: 0.25 },
+    look: { wb: [1.06, 0.99, 0.93], ev: 0.1, m: [[0.88, 0.1, 0.02], [0.07, 0.86, 0.07], [0.04, 0.12, 0.84]], master: [[0, 0.15], [0.12, 0.23], [0.3, 0.38], [0.5, 0.565], [0.75, 0.77], [1, 0.92]], sat: 0.76, sh: [0.013, 0.001], hi: [0.005, 0.021], skin: 0.25 } },
+  { id: "vintage.sepia", name: "Nâu Xưa", group: "Vintage", grain: 0.3, halation: 0, bloom: 0.1, fx: { vignette: 0.35, dust: 0.2 },
+    look: { master: [[0, 0.05], [0.12, 0.13], [0.3, 0.3], [0.5, 0.51], [0.75, 0.765], [1, 0.93]], tone: [0.014, 0.046], skin: 0, mono: [0.3, 0.55, 0.15] } },
+  { id: "vintage.tri-x", name: "Tri-X 400", group: "Vintage", grain: 0.55, halation: 0, bloom: 0.05, fx: { vignette: 0.2 },
+    look: { master: [[0, 0.01], [0.12, 0.07], [0.3, 0.255], [0.5, 0.525], [0.72, 0.81], [1, 0.985]], skin: 0, mono: [0.4, 0.42, 0.18] } },
+  { id: "vintage.lomo", name: "Lomo", group: "Vintage", grain: 0.2, halation: 0, bloom: 0.05, fx: { vignette: 0.65 },
+    look: { m: [[1.1, -0.08, -0.02], [-0.04, 1.08, -0.04], [-0.02, -0.06, 1.08]], master: [[0, 0.005], [0.12, 0.065], [0.3, 0.25], [0.5, 0.53], [0.75, 0.84], [1, 0.99]], red: [[0, 0], [0.25, 0.225], [0.6, 0.63], [1, 1]], blue: [[0, 0.045], [0.3, 0.3], [0.7, 0.67], [1, 0.93]], bands: { red: [0, 1.12, 1], green: [6, 1.05, 0.96], blue: [-8, 1.12, 0.95] }, sh: [-0.006, -0.008], hi: [0.001, 0.013], skin: 0.45 } },
+  { id: "vintage.cross", name: "Cross Process", group: "Vintage", grain: 0.18, halation: 0, bloom: 0.06, fx: { vignette: 0.25 },
+    look: { ev: 0.05, master: [[0, 0.015], [0.12, 0.09], [0.3, 0.28], [0.5, 0.53], [0.75, 0.81], [1, 0.98]], red: [[0, 0], [0.3, 0.265], [0.7, 0.73], [1, 0.985]], green: [[0, 0.005], [0.3, 0.3], [0.7, 0.72], [1, 0.985]], blue: [[0, 0.055], [0.3, 0.32], [0.7, 0.65], [1, 0.88]], bands: { green: [6, 1.05, 1], blue: [-16, 1, 1], magenta: [0, 1.1, 1] }, sh: [-0.012, -0.012], hi: [-0.004, 0.01], skin: 0.35 } },
+
+  // Việt Nam
+  { id: "vn.hanoi-thu", name: "Hà Nội Thu", group: "Việt Nam", grain: 0.14, halation: 0.05, bloom: 0.14, fx: { fog: 0.08 },
+    look: { wb: [1.05, 1, 0.9], ev: 0.03, m: [[0.96, 0.04, 0], [0.04, 0.93, 0.03], [0.01, 0.09, 0.9]], master: [[0, 0.035], [0.12, 0.12], [0.3, 0.3], [0.5, 0.515], [0.75, 0.77], [1, 0.955]], bands: { red: [6, 0.98, 1], orange: [2, 1.02, 1], yellow: [-14, 1.02, 1], green: [-30, 0.72, 0.97], aqua: [0, 0.6, 1], blue: [-10, 0.6, 1] }, sh: [0.002, 0.004], hi: [0.004, 0.02], skin: 0.45 } },
+  { id: "vn.hoi-an", name: "Hội An Đèn Lồng", group: "Việt Nam", grain: 0.18, halation: 0.35, bloom: 0.25, fx: { vignette: 0.2 },
+    look: { wb: [1.12, 1, 0.8], ev: 0.08, master: [[0, 0.02], [0.12, 0.1], [0.3, 0.285], [0.5, 0.525], [0.75, 0.79], [1, 0.965]], bands: { red: [2, 1.2, 1], orange: [2, 1.15, 1.01], yellow: [-10, 1.18, 1.01], green: [16, 0.78, 0.92], aqua: [-6, 0.95, 0.96], blue: [-24, 0.85, 0.94], magenta: [6, 1.1, 1] }, sh: [-0.008, -0.004], hi: [0.007, 0.026], skin: 0.4 } },
+  { id: "vn.saigon-mua", name: "Sài Gòn Mưa Đêm", group: "Việt Nam", grain: 0.3, halation: 0.5, bloom: 0.25,
+    look: { wb: [0.88, 1, 1.12], ev: 0.1, master: [[0, 0.02], [0.12, 0.1], [0.3, 0.28], [0.5, 0.51], [0.75, 0.785], [1, 0.96]], bands: { red: [-4, 1.2, 1], orange: [0, 1.08, 1], yellow: [0, 0.95, 1], green: [20, 0.9, 0.94], aqua: [0, 1.15, 1], blue: [-14, 1.02, 0.95], purple: [8, 1.1, 1], magenta: [0, 1.25, 1] }, sh: [-0.018, -0.017], hi: [0.002, 0.003], skin: 0.35 } },
+  { id: "vn.bien-he", name: "Biển Hè", group: "Việt Nam", grain: 0.05, halation: 0, bloom: 0.12,
+    look: { wb: [1.01, 1, 1], ev: 0.17, master: [[0, 0.02], [0.12, 0.125], [0.3, 0.33], [0.5, 0.56], [0.75, 0.815], [1, 0.985]], bands: { red: [0, 1.05, 1], orange: [0, 1, 1.02], yellow: [-4, 0.98, 1.02], green: [6, 0.88, 1], aqua: [-2, 1.18, 1.01], blue: [-16, 1.08, 1.01] }, hi: [-0.002, 0.004], skin: 0.6 } },
+];
+
+const clamp = (x, a = 0, b = 1) => Math.min(Math.max(x, a), b);
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const mix = (a, b, t) => a + (b - a) * t;
+const toLin = v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+const toEnc = v => v <= 0.0031308 ? Math.max(v, 0) * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055;
+const hueDelta = (a, b) => { let d = (a - b) % 360; if (d > 180) d -= 360; if (d < -180) d += 360; return d; };
+const deg = (a, b) => { const d = Math.atan2(b, a) * 180 / Math.PI; return d < 0 ? d + 360 : d; };
+
+// Curve cubic đơn điệu (Fritsch–Carlson)
+function curve(p) {
+  if (!p) return v => v;
+  const n = p.length, d = [], m = [];
+  for (let i = 0; i < n - 1; i++) d.push((p[i + 1][1] - p[i][1]) / (p[i + 1][0] - p[i][0]));
+  for (let i = 0; i < n; i++) m.push(i === 0 ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2);
+  for (let i = 0; i < n - 1; i++) {
+    if (d[i] === 0) { m[i] = m[i + 1] = 0; continue; }
+    const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+    if (s > 9) { const t = 3 / Math.sqrt(s); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+  }
+  return v => {
+    if (v <= p[0][0]) return p[0][1];
+    if (v >= p[n - 1][0]) return p[n - 1][1];
+    let i = 0;
+    while (v > p[i + 1][0]) i++;
+    const h = p[i + 1][0] - p[i][0], t = (v - p[i][0]) / h, t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * p[i][1] + (t3 - 2 * t2 + t) * h * m[i] + (3 * t2 - 2 * t3) * p[i + 1][1] + (t3 - t2) * h * m[i + 1];
+  };
+}
+
+function toLab(r, g, b) {
+  const l = Math.cbrt(Math.max(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b, 0));
+  const m = Math.cbrt(Math.max(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b, 0));
+  const s = Math.cbrt(Math.max(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b, 0));
+  return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+}
+function fromLab(L, a, b) {
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+  return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s];
+}
+// Màu ngoài gamut được kéo liên tục về xám trung tính, giữ hue.
+function gamut(L, a, b) {
+  const ok = c => Math.min(...c) >= -0.0005 && Math.max(...c) <= 1.0005;
+  let out = fromLab(L, a, b);
+  if (!ok(out)) {
+    let lo = 0, hi = 1;
+    const at = t => fromLab(mix(0.5, L, t), a * t, b * t);
+    for (let i = 0; i < 14; i++) { const t = (lo + hi) / 2; if (ok(at(t))) lo = t; else hi = t; }
+    out = at(lo);
+  }
+  return out.map(v => toEnc(clamp(v)));
+}
+
+const HUES = { red: 28, orange: 58, yellow: 105, green: 143, aqua: 195, blue: 255, purple: 305, magenta: 345 };
+const HUE_LIST = Object.entries(HUES);
+function bandShift(bands, h) {
+  for (let i = 0; i < 8; i++) {
+    const [an, ah] = HUE_LIST[i], [bn, bh] = HUE_LIST[(i + 1) % 8];
+    const span = hueDelta(bh, ah), d = hueDelta(h, ah);
+    if (d < 0 || d >= span) continue;
+    const t = smooth(0, 1, d / span), x = bands[an] || [0, 1, 1], y = bands[bn] || [0, 1, 1];
+    return [mix(x[0], y[0], t), mix(x[1], y[1], t), mix(x[2], y[2], t)];
+  }
+  return [0, 1, 1];
+}
+function skinWeight(L, C, h) {
+  return (1 - smooth(14, 34, Math.abs(hueDelta(h, 52)))) * smooth(0.015, 0.045, C) * (1 - smooth(0.12, 0.17, C)) * smooth(0.14, 0.28, L);
+}
+
+function compile(k) {
+  const master = curve(k.master), cr = curve(k.red), cg = curve(k.green), cb = curve(k.blue);
+  const wb = k.wb || [1, 1, 1], M = k.m || [[1, 0, 0], [0, 1, 0], [0, 0, 1]], gain = 2 ** (k.ev || 0);
+  const sh = k.sh || [0, 0], hi = k.hi || [0, 0], sat = k.sat ?? 1, skin = k.skin ?? 0.5;
+  const tint = (L, a, b) => {
+    const s = (1 - smooth(0.15, 0.65, L)) * smooth(0, 0.12, L), h = smooth(0.5, 0.9, L) * (1 - smooth(0.88, 1, L));
+    return [L, a + sh[0] * s + hi[0] * h, b + sh[1] * s + hi[1] * h];
+  };
+  return (r, g, b) => {
+    const s = [toLin(r), toLin(g), toLin(b)], w = [s[0] * wb[0] * gain, s[1] * wb[1] * gain, s[2] * wb[2] * gain];
+    if (k.mono) {
+      const v = toLin(master(clamp(toEnc(w[0] * k.mono[0] + w[1] * k.mono[1] + w[2] * k.mono[2]))));
+      const [L, a, b] = tint(...toLab(v, v, v)), t = k.tone ? smooth(0.05, 0.35, L) * (1 - 0.7 * smooth(0.8, 1, L)) : 0;
+      return gamut(L, a + (k.tone?.[0] || 0) * t, b + (k.tone?.[1] || 0) * t);
+    }
+    const e = M.map(q => master(clamp(toEnc(Math.max(q[0] * w[0] + q[1] * w[1] + q[2] * w[2], 0)))));
+    let [L, A, B] = toLab(toLin(clamp(cr(e[0]))), toLin(clamp(cg(e[1]))), toLin(clamp(cb(e[2]))));
+    let C = Math.hypot(A, B), h = deg(A, B);
+    const p = smooth(0.01, 0.06, C), f = k.bands ? bandShift(k.bands, h) : [0, 1, 1];
+    h = (h + f[0] * p) * Math.PI / 180; C *= mix(1, f[1], p) * sat; L *= mix(1, f[2], p);
+    [L, A, B] = tint(L, C * Math.cos(h), C * Math.sin(h));
+    const o = toLab(...s), t = skinWeight(o[0], Math.hypot(o[1], o[2]), deg(o[1], o[2])) * skin;
+    if (t > 0) { const q = o[0] > 0.001 ? Math.min(L / o[0], 1.25) : 1; A = mix(A, o[1] * q, t); B = mix(B, o[2] * q, t); }
+    return gamut(clamp(L), A, B);
+  };
+}
+function bake(look, n = 33) {
+  const f = compile(look), out = new Float32Array(n ** 3 * 4);
+  let i = 0;
+  for (let b = 0; b < n; b++) for (let g = 0; g < n; g++) for (let r = 0; r < n; r++) {
+    const c = f(r / (n - 1), g / (n - 1), b / (n - 1));
+    out[i++] = c[0]; out[i++] = c[1]; out[i++] = c[2]; out[i++] = 1;
+  }
+  return { size: n, data: out, srgb: false };
+}
+
+function parseCube(text) {
+  let n = 0, i = 0, out = null;
+  for (const raw of text.replace(/^\uFEFF/, "").split(/\r\n|\r|\n/)) {
+    const line = raw.trim();
+    if (!line || line[0] === "#") continue;
+    const p = line.split(/\s+/), key = p[0].toUpperCase();
+    if (key === "LUT_1D_SIZE") throw Error("Đây là LUT 1D. Cần file LUT 3D.");
+    if (key === "LUT_3D_SIZE") {
+      n = +p[1];
+      if (!(Number.isInteger(n) && n >= 2 && n <= 64)) throw Error("Kích thước LUT phải từ 2 đến 64.");
+      out = new Float32Array(n ** 3 * 4);
+    } else if (key === "DOMAIN_MIN" || key === "DOMAIN_MAX") {
+      if (p.slice(1).some(v => +v !== (key === "DOMAIN_MIN" ? 0 : 1))) throw Error("Chỉ hỗ trợ LUT có miền màu 0–1.");
+    } else if (/^[A-Z]/.test(key) && Number.isNaN(+key)) continue;
+    else {
+      const v = p.map(Number);
+      if (!out || v.length !== 3 || !v.every(Number.isFinite)) throw Error("File .cube không đúng định dạng.");
+      if (i < out.length) out.set([...v, 1], i);
+      i += 4;
+    }
+  }
+  if (!out || i !== out.length) throw Error("File .cube thiếu hoặc thừa điểm màu.");
+  return { size: n, data: out, srgb: true };
+}
+</script>
+
+<script id="gpu">
+// ===== WebGL2 =====
+const VS = `#version 300 es
+void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
+
+const COMMON = `#version 300 es
+precision highp float; precision highp int; precision highp sampler3D;
+uniform sampler2D uSrc; uniform float uEV, uContrast, uWarmth, uHighlights, uShadows;
+out vec4 o;
+float luma(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+vec3 toLin(vec3 c){ return mix(c / 12.92, pow((max(c, 0.0) + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)); }
+vec3 toEnc(vec3 c){ c = max(c, 0.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c)); }
+vec3 adjusted(vec2 uv){
+  vec3 c = toLin(texture(uSrc, uv).rgb) * exp2(uEV);
+  c *= vec3(1.0 + 0.22 * uWarmth, 1.0 + 0.02 * uWarmth, 1.0 - 0.24 * uWarmth);
+  float e = pow(max(luma(c), 1e-5), 1.0 / 2.2), t = clamp(e, 0.0, 1.0);
+  float lift = uShadows * 0.9 * t * pow(1.0 - t, 3.0);
+  float roll = uHighlights * (0.9 * t * t * t * (1.0 - t) + 0.06 * smoothstep(0.6, 1.0, t));
+  c *= pow(max(e + lift + roll, 0.0) / e, 2.2);
+  vec3 g = pow(max(c, 0.0), vec3(1.0 / 2.2)), k = clamp(g, 0.0, 1.0);
+  g += uContrast * 0.9 * k * (1.0 - k) * (2.0 * k - 1.0);
+  return pow(max(g, 0.0), vec3(2.2));
+}
+vec3 bright(vec3 c){ return min(c, 1.5) * smoothstep(0.55, 0.95, max(c.r, max(c.g, c.b))); }`;
+
+const FS_MASK = COMMON + `
+uniform vec2 uSize;
+void main(){ o = vec4(bright(adjusted(gl_FragCoord.xy / uSize)), 1.0); }`;
+
+const FS_BLUR = `#version 300 es
+precision highp float; uniform sampler2D uTex; uniform vec2 uStep; uniform float uSigma; out vec4 o;
+void main(){
+  vec2 uv = gl_FragCoord.xy / vec2(textureSize(uTex, 0)); vec3 s = vec3(0.0); float w = 0.0; int r = int(ceil(uSigma * 2.6));
+  for (int i = -r; i <= r; i++) { float k = exp(-0.5 * float(i * i) / (uSigma * uSigma)); s += k * texture(uTex, uv + uStep * float(i)).rgb; w += k; }
+  o = vec4(s / w, 1.0);
+}`;
+
+const FS_MAIN = COMMON + `
+uniform sampler2D uTight, uWide, uOver, uStamp; uniform sampler3D uLut;
+uniform vec4 uRect, uStampRect; uniform float uLutSize, uCompare, uHasLut, uLutSRGB, uIntensity, uHalation, uBloom, uGrain, uMono;
+uniform float uFog, uLeak, uDust, uVignette, uHasOver, uHasStamp;
+const mat3 P3_SRGB = mat3(1.22494, -0.04206, -0.01964, -0.22494, 1.04206, -0.07864, 0.0, 0.0, 1.09827);
+const mat3 SRGB_P3 = mat3(0.82246, 0.03319, 0.01708, 0.17754, 0.96681, 0.07240, 0.0, 0.0, 0.91052);
+float hash(ivec2 p, uint seed){
+  uint h = uint(p.x) * 1664525u + uint(p.y) * 22695477u + seed * 2891336453u;
+  h = ((h >> ((h >> 28u) + 4u)) ^ h) * 277803737u; h = (h >> 22u) ^ h;
+  h = h * 747796405u + 2891336453u;
+  h = ((h >> ((h >> 28u) + 4u)) ^ h) * 277803737u; h = (h >> 22u) ^ h;
+  return float(h) * (1.0 / 4294967295.0);
+}
+float noise(vec2 p, uint seed){
+  vec2 c = floor(p), f = p - c; f = f * f * (3.0 - 2.0 * f); ivec2 i = ivec2(c);
+  return mix(mix(hash(i, seed), hash(i + ivec2(1, 0), seed), f.x), mix(hash(i + ivec2(0, 1), seed), hash(i + ivec2(1, 1), seed), f.x), f.y) * 2.0 - 1.0;
+}
+float grain(vec2 p, uint seed){ vec2 q = vec2(0.8 * p.x - 0.6 * p.y, 0.6 * p.x + 0.8 * p.y); return 0.65 * noise(p, seed) + 0.55 * noise(q * 0.53 + 17.3, seed + 7u); }
+float cloud(vec2 p){ return 0.5 + 0.5 * (0.55 * noise(p, 3u) + 0.28 * noise(p * 2.1 + 5.0, 5u) + 0.17 * noise(p * 4.3 + 9.0, 9u)); }
+void main(){
+  vec2 px = gl_FragCoord.xy - uRect.xy, uv = px / uRect.zw;
+  if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) { o = vec4(0.972, 0.965, 0.945, 1.0); return; }
+  if (uCompare > 0.5) { o = vec4(texture(uSrc, uv).rgb, 1.0); return; }
+  float longSide = max(uRect.z, uRect.w); vec2 q = px / longSide;           // q: toạ độ không phụ thuộc độ phân giải
+  vec3 c = adjusted(uv);
+  if (uHalation + uBloom > 0.001) {
+    float core = 0.85 * luma(bright(c)); vec3 t = texture(uTight, uv).rgb, w = texture(uWide, uv).rgb;
+    vec3 glow = uHalation * (max(luma(t) - core, 0.0) * vec3(1.5, 0.30, 0.05) + max(luma(w) - core, 0.0) * vec3(1.1, 0.16, 0.03));
+    glow += uBloom * (0.45 * t + 0.55 * w) * 0.7;
+    vec3 b = min(c, 1.0); c = max(b + glow * (1.0 - b), c);
+  }
+  vec3 g = clamp(toEnc(c), 0.0, 1.0);
+  if (uHasLut > 0.5) {
+    vec3 i = uLutSRGB > 0.5 ? clamp(toEnc(P3_SRGB * toLin(g)), 0.0, 1.0) : g;
+    vec3 l = texture(uLut, (i * (uLutSize - 1.0) + 0.5) / uLutSize).rgb;
+    if (uLutSRGB > 0.5) l = toEnc(SRGB_P3 * toLin(clamp(l, 0.0, 1.0)));
+    g = mix(g, l, uIntensity);
+  }
+  if (uFog > 0.0) {
+    float n = cloud(q * vec2(2.4, 4.6) + vec2(3.0, 1.0));
+    float d = uFog * mix(0.35, 1.0, smoothstep(0.05, 0.75, uv.y)) * mix(0.45, 1.15, n);
+    g = mix(g, vec3(0.80, 0.835, 0.86) * mix(0.55, 1.0, smoothstep(0.0, 0.7, luma(g) + 0.25)), clamp(d * 0.85, 0.0, 0.92));
+  }
+  if (uLeak > 0.0) {
+    float n = cloud(q * 1.7 + 11.0), e = smoothstep(0.55, 0.0, (1.0 - uv.x) + 0.35 * (n - 0.5) + 0.25 * uv.y) + 0.6 * smoothstep(0.3, 0.0, uv.x + 0.4 * n + 0.3 * (1.0 - uv.y));
+    vec3 k = mix(vec3(0.95, 0.22, 0.06), vec3(1.0, 0.72, 0.32), smoothstep(0.3, 1.0, e)) * e * uLeak;
+    g = 1.0 - (1.0 - g) * (1.0 - clamp(k, 0.0, 1.0));
+  }
+  if (uVignette > 0.0) { vec2 v = uv - 0.5; g *= 1.0 - uVignette * 0.85 * smoothstep(0.12, 0.62, dot(v, v) * 1.25); }
+  if (uHasOver > 0.5) { vec4 v = texture(uOver, uv); g = g * (1.0 - v.a) + v.rgb; }
+  if (uDust > 0.0) {
+    float s = 0.0;
+    for (int k = 0; k < 2; k++) {
+      vec2 p = q * (k == 0 ? 26.0 : 60.0); ivec2 i = ivec2(floor(p)); uint sd = uint(31 + k * 40);
+      if (hash(i, sd) < uDust * 0.16) {
+        vec2 a = vec2(hash(i, sd + 1u), hash(i, sd + 2u)) * 0.6 + 0.2, d = p - vec2(i) - a; float th = hash(i, sd + 3u) * 6.283;
+        d = vec2(d.x * cos(th) - d.y * sin(th), d.x * sin(th) + d.y * cos(th)); d.y *= mix(1.0, 0.22, hash(i, sd + 4u));
+        s = max(s, smoothstep(0.075, 0.03, length(d)));
+      }
+    }
+    float col = floor(q.x * 90.0); ivec2 ci = ivec2(int(col), 0);
+    if (hash(ci, 77u) < uDust * 0.07) { float x = fract(q.x * 90.0) - 0.5 - 0.25 * noise(vec2(q.y * 3.0, col), 78u); s = max(s, 0.45 * smoothstep(0.05, 0.015, abs(x)) * smoothstep(0.35, 0.65, cloud(vec2(col, q.y * 5.0)))); }
+    g = mix(g, vec3(0.96, 0.94, 0.88), s * 0.8);
+  }
+  if (uGrain > 0.0) {
+    float cell = longSide / 2600.0; vec2 p = px / max(cell, 1.0);
+    vec3 n = vec3(grain(p, 11u)); if (uMono < 0.5) n = mix(n, vec3(grain(p, 101u), grain(p, 211u), grain(p, 307u)), 0.28);
+    float y = clamp(luma(g), 0.0, 1.0);
+    g += n * uGrain * 0.15 * smoothstep(0.0, 0.18, y) * (1.0 - 0.88 * smoothstep(0.42, 0.95, y)) * min(cell, 1.0);
+  }
+  if (uHasStamp > 0.5) {
+    vec2 s = (px - uStampRect.xy) / uStampRect.zw;
+    if (all(greaterThan(s, vec2(0.0))) && all(lessThan(s, vec2(1.0)))) { vec4 v = texture(uStamp, s); g = g * (1.0 - v.a) + v.rgb; }
+  }
+  o = vec4(clamp(g, 0.0, 1.0), 1.0);
+}`;
+
+class Renderer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    const gl = this.gl = canvas.getContext("webgl2", { alpha: false, antialias: false });
+    if (!gl) throw Error("Trình duyệt này không hỗ trợ WebGL2. Hãy cập nhật iOS hoặc dùng Safari / Chrome mới.");
+    this.init();
+  }
+  init() {
+    const gl = this.gl;
+    this.p3 = "drawingBufferColorSpace" in gl && matchMedia("(color-gamut: p3)").matches;
+    if (this.p3) { gl.drawingBufferColorSpace = "display-p3"; gl.unpackColorSpace = "display-p3"; }
+    this.half = !!(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
+    this.prog = { mask: this.program(FS_MASK), blur: this.program(FS_BLUR), main: this.program(FS_MAIN) };
+    gl.bindVertexArray(gl.createVertexArray());
+    this.tex = {}; this.fbo = gl.createFramebuffer(); this.lut = null; this.over = this.stamp = null; this.glowSize = "";
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    this.texture("over", null, 1, 1); this.texture("stamp", null, 1, 1); this.texture("tight", null, 1, 1); this.texture("wide", null, 1, 1);
+    this.setLut({ size: 2, data: new Float32Array(32), srgb: false });
+  }
+  program(fs) {
+    const gl = this.gl, p = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(s));
+      gl.attachShader(p, s);
+    }
+    gl.linkProgram(p);
+    const u = {};
+    for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = [gl.getUniformLocation(p, a.name), a.type]; }
+    return { p, u };
+  }
+  texture(name, source, w, h, mip) {
+    const gl = this.gl, t = this.tex[name] ||= gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
+    if (source) {
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !mip);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    } else gl.texImage2D(gl.TEXTURE_2D, 0, this.half ? gl.RGBA16F : gl.RGBA8, w, h, 0, gl.RGBA, this.half ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+    if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+  }
+  setImage(canvas) { this.texture("src", canvas, 0, 0, true); this.w = canvas.width; this.h = canvas.height; }
+  setLut(lut) {
+    if (this.lut === lut) return;
+    const gl = this.gl; this.lut = lut;
+    const t = this.tex.lut ||= gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_3D, t);
+    gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA16F, lut.size, lut.size, lut.size, 0, gl.RGBA, gl.FLOAT, lut.data);
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D, k, gl.LINEAR);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, k, gl.CLAMP_TO_EDGE);
+  }
+  pass(name, target, w, h, textures, values) {
+    const gl = this.gl, { p, u } = this.prog[name];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target ? this.fbo : null);
+    if (target) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.tex[target], 0);
+    gl.viewport(0, 0, w, h); gl.useProgram(p);
+    let unit = 0;
+    for (const [uniform, tex] of Object.entries(textures)) if (u[uniform]) {
+      gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(tex === "lut" ? gl.TEXTURE_3D : gl.TEXTURE_2D, this.tex[tex]); gl.uniform1i(u[uniform][0], unit++);
+    }
+    for (const [k, v] of Object.entries(values)) if (u[k]) {
+      const [loc, type] = u[k];
+      type === gl.FLOAT ? gl.uniform1f(loc, v) : type === gl.FLOAT_VEC2 ? gl.uniform2fv(loc, v) : gl.uniform4fv(loc, v);
+    }
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  // s: mọi thông số render. Cùng một hàm cho thumbnail, preview và ảnh lưu.
+  render(s) {
+    const { w, h } = this, f = frameBox(s.frame, w, h);
+    if (this.canvas.width !== f.W || this.canvas.height !== f.H) { this.canvas.width = f.W; this.canvas.height = f.H; }
+    const tone = { uEV: s.exposure, uContrast: s.contrast, uWarmth: s.warmth, uHighlights: s.highlights, uShadows: s.shadows };
+    if (s.halation + s.bloom > 0.001 && !s.compare) {
+      const k = Math.min(1, 512 / Math.max(w, h)), gw = Math.max(1, Math.round(w * k)), gh = Math.max(1, Math.round(h * k)), long = Math.max(gw, gh);
+      if (this.glowSize !== gw + "x" + gh) { for (const n of ["mask", "tmp", "tight", "wide"]) this.texture(n, null, gw, gh); this.glowSize = gw + "x" + gh; }
+      this.pass("mask", "mask", gw, gh, { uSrc: "src" }, { ...tone, uSize: [gw, gh] });
+      for (const [n, sigma] of [["tight", long * 0.0045], ["wide", long * 0.018]]) {
+        this.pass("blur", "tmp", gw, gh, { uTex: "mask" }, { uStep: [1 / gw, 0], uSigma: sigma });
+        this.pass("blur", n, gw, gh, { uTex: "tmp" }, { uStep: [0, 1 / gh], uSigma: sigma });
+      }
+    }
+    if (s.lut) this.setLut(s.lut);
+    if (s.over && this.over !== s.over) this.texture("over", s.over);
+    this.over = s.over;
+    let rect = [0, 0, 1, 1];
+    if (s.date) { const c = dateStamp(s.date, Math.min(w, h)); this.texture("stamp", c); const m = Math.min(w, h) * 0.03; rect = [w - c.width - m, m, c.width, c.height]; }
+    this.pass("main", null, f.W, f.H, { uSrc: "src", uTight: "tight", uWide: "wide", uOver: "over", uStamp: "stamp", uLut: "lut" }, {
+      ...tone, uRect: [f.x, f.y, w, h], uStampRect: rect, uCompare: +!!s.compare, uHasLut: +!!s.lut, uLutSize: this.lut.size, uLutSRGB: +(this.lut.srgb && this.p3),
+      uIntensity: s.intensity, uHalation: s.halation, uBloom: s.bloom, uGrain: s.grain, uMono: +!!s.mono,
+      uFog: s.fog, uLeak: s.leak, uDust: s.dust, uVignette: s.vignette, uHasOver: +!!s.over, uHasStamp: +!!s.date });
+  }
+}
+
+function frameBox(kind, w, h) {
+  const m = Math.min(w, h), a = kind === "white" ? Math.round(m * 0.045) : kind === "polaroid" ? Math.round(m * 0.065) : 0, b = kind === "polaroid" ? Math.round(m * 0.24) : a;
+  return { W: w + 2 * a, H: h + a + b, x: a, y: b };
+}
+
+// Dấu ngày LED 7 đoạn: '26 12 28
+function dateStamp(date, short) {
+  const two = n => String(n).padStart(2, "0"), text = "'" + two(date.getFullYear() % 100) + " " + two(date.getMonth() + 1) + " " + two(date.getDate());
+  const H = short * 0.034, W = H * 0.52, S = H * 0.115, gap = H * 0.22, pad = H * 0.6, step = c => c === " " ? W * 0.6 : c === "'" ? S + gap : W + gap;
+  const c = document.createElement("canvas"), x = c.getContext("2d");
+  c.width = Math.ceil([...text].reduce((s, q) => s + step(q), pad * 2)); c.height = Math.ceil(H + pad * 2);
+  x.strokeStyle = "#ff7a26"; x.lineWidth = S; x.lineCap = "round"; x.shadowColor = "#ff5a10"; x.shadowBlur = H * 0.3; x.translate(pad, pad);
+  const k = S * 0.75, m = H / 2, seg = { A: [k, 0, W - k, 0], B: [W, k, W, m - k], C: [W, m + k, W, H - k], D: [k, H, W - k, H], E: [0, m + k, 0, H - k], F: [0, k, 0, m - k], G: [k, m, W - k, m] };
+  const digits = ["ABCDEF", "BC", "ABGED", "ABGCD", "FGBC", "AFGCD", "AFGECD", "ABC", "ABCDEFG", "ABCDFG"];
+  for (const q of text) {
+    const lines = q === "'" ? [[S / 2, 0, 0, H * 0.22]] : q === " " ? [] : [...digits[+q]].map(n => seg[n]);
+    for (const l of lines) { x.beginPath(); x.moveTo(l[0], l[1]); x.lineTo(l[2], l[3]); x.stroke(); }
+    x.translate(step(q), 0);
+  }
+  return c;
+}
+
+// Cánh hoa và đốm sáng: vẽ một lớp trong suốt, cố định theo seed để ảnh lưu giống ảnh xem trước.
+function overlay(w, h, amounts) {
+  const k = 1400 / Math.max(w, h), c = document.createElement("canvas"), x = c.getContext("2d");
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const M = 1400;
+  let seed = 7;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const petal = (g, r, colors, notch) => {
+    const f = g.createLinearGradient(0, 0, 0, -r); f.addColorStop(0, colors[0]); f.addColorStop(1, colors[1]); g.fillStyle = f;
+    g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-r * 0.75, -r * 0.35, -r * 0.5, -r * 1.05, notch ? -r * 0.1 : 0, -r); if (notch) g.lineTo(0, -r * 0.88), g.lineTo(r * 0.1, -r);
+    g.bezierCurveTo(r * 0.5, -r * 1.05, r * 0.75, -r * 0.35, 0, 0); g.fill();
+  };
+  const flower = (g, r, colors, heart, notch) => {
+    for (let i = 0; i < 5; i++) { g.save(); g.rotate(i * Math.PI * 0.4); petal(g, r, colors, notch); g.restore(); }
+    g.strokeStyle = heart; g.fillStyle = heart; g.lineWidth = r * 0.035;
+    for (let i = 0; i < 11; i++) { const a = i * 0.571, q = r * (0.26 + 0.1 * (i % 2)); g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * q, Math.sin(a) * q); g.stroke(); g.beginPath(); g.arc(Math.cos(a) * q, Math.sin(a) * q, r * 0.04, 0, 7); g.fill(); }
+  };
+  const scatter = (amount, colors, heart, notch) => {
+    seed = notch ? 7 : 99;
+    const n = Math.round(amount * 70);
+    for (let i = 0; i < n; i++) {
+      // Phần lớn cánh nằm ở rìa để không che chủ thể giữa khung.
+      let u = rnd(), v = rnd(); const near = i % 7 === 0;
+      if (Math.hypot(u - 0.5, v - 0.5) < 0.33) { const a = rnd() * 6.28; u = 0.5 + Math.cos(a) * (0.36 + rnd() * 0.2); v = 0.5 + Math.sin(a) * (0.36 + rnd() * 0.2); }
+      const r = M * (near ? 0.035 + rnd() * 0.03 : 0.009 + rnd() * 0.013), whole = rnd() < 0.3, res = near ? 26 : Math.ceil(r * 2.4), s = document.createElement("canvas"), g = s.getContext("2d");
+      s.width = s.height = res; g.translate(res / 2, res / 2); g.scale(res / (r * 2.6), res / (r * 2.6) * (whole ? 1 : 0.55 + rnd() * 0.45));
+      const turn = rnd() * 6.28;
+      if (whole) flower(g, r, colors, heart, notch); else { g.translate(0, r * 0.5); petal(g, r, colors, notch); }
+      x.save(); x.globalAlpha = near ? 0.72 : 0.94; x.translate(u * c.width, v * c.height); x.rotate(turn); x.imageSmoothingQuality = "high"; x.drawImage(s, -r * 1.3, -r * 1.3, r * 2.6, r * 2.6); x.restore();
+    }
+  };
+  if (amounts.bokeh > 0) {
+    seed = 41; x.globalCompositeOperation = "lighter";
+    for (let i = 0, n = Math.round(amounts.bokeh * 60); i < n; i++) {
+      const r = M * (0.012 + rnd() ** 2 * 0.05), a = 0.16 + rnd() * 0.3, px = rnd() * c.width, py = (rnd() ** 1.4) * c.height * 0.8, col = ["255,190,90", "255,140,60", "255,215,140", "255,90,70"][Math.floor(rnd() * 4)];
+      const f = x.createRadialGradient(px, py, 0, px, py, r); f.addColorStop(0, `rgba(${col},${a * 0.65})`); f.addColorStop(0.82, `rgba(${col},${a})`); f.addColorStop(1, `rgba(${col},0)`);
+      x.fillStyle = f; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
+    }
+    x.globalCompositeOperation = "source-over";
+  }
+  if (amounts.dao > 0) scatter(amounts.dao, ["#e0457c", "#ffc4d8"], "#ffe08a", true);
+  if (amounts.mai > 0) scatter(amounts.mai, ["#f2a800", "#ffe04a"], "#c85a10", false);
+  return c;
+}
+</script>
+
+<script id="ui">
+{
+const $ = id => document.getElementById(id);
+const GROUPS = ["Tết", "Đà Lạt", "Vintage", "Việt Nam", "Fujifilm", "Kodak", "Hot Trend", "LUT của tôi"];
+const ADJUST = {
+  fx: [["fog", "Sương mù"], ["leak", "Lọt sáng"], ["dust", "Bụi xước"], ["vignette", "Tối góc"], ["dao", "Hoa đào"], ["mai", "Hoa mai"], ["bokeh", "Đốm sáng"]].map(([k, n]) => ({ k, n, min: 0 })),
+  tune: [["exposure", "Phơi sáng"], ["contrast", "Tương phản"], ["warmth", "Độ ấm"], ["highlights", "Vùng sáng"], ["shadows", "Vùng tối"], ["grain", "Hạt phim"], ["glow", "Quầng sáng"]].map(([k, n]) => ({ k, n, min: -100 }))
+};
+const TOGGLES = { fx: [["frame", "white", "Viền trắng"], ["frame", "polaroid", "Khung Polaroid"], ["stamp", true, "Ngày tháng"]], tune: [] };
+const TABS = [["film", "Màu phim"], ["fx", "Hiệu ứng"], ["tune", "Tinh chỉnh"]];
+const MAX_AREA = 16.7e6; // giới hạn canvas của Safari trên iPhone
+
+let store = {};
+try { store = JSON.parse(localStorage.getItem("luminafilm") || "{}"); } catch {}
+const remember = () => { try { localStorage.setItem("luminafilm", JSON.stringify({ id: S.recipe?.id, intensity: S.intensity })); } catch {} };
+const find = id => RECIPES.find(r => r.id === id);
+
+const fresh = () => ({ exposure: 0, contrast: 0, warmth: 0, highlights: 0, shadows: 0, grain: 0, glow: 0, fx: {}, frame: null, stamp: false });
+const S = { recipe: find(store.id) || find("dalat.mua-dong"), intensity: store.intensity ?? 100, compare: false, tab: "film", pick: { fx: "fog", tune: "exposure" }, ...fresh() };
+S.group = S.recipe.group;
+let photo = null, view, work, viewSize = 1600, loadId = 0;
+
+const lutOf = r => r.lut ||= bake(r.look);
+const fxValue = k => S.fx[k] ?? Math.round((S.recipe?.fx?.[k] || 0) * 100); // chưa kéo tay thì theo công thức
+const fxAmount = k => (S.fx[k] ?? (S.recipe?.fx?.[k] || 0) * S.intensity) / 100;
+
+let overKey = "", overCanvas = null;
+function params(w, h) {
+  const r = S.recipe, i = r ? S.intensity / 100 : 0, glow = S.glow / 100, a = { dao: fxAmount("dao"), mai: fxAmount("mai"), bokeh: fxAmount("bokeh") };
+  const key = photo.ratio + JSON.stringify(a);
+  if (key !== overKey) { overKey = key; overCanvas = a.dao + a.mai + a.bokeh > 0.005 ? overlay(w, h, a) : null; }
+  return {
+    exposure: S.exposure / 50, contrast: S.contrast / 100, warmth: S.warmth / 100, highlights: S.highlights / 100, shadows: S.shadows / 100,
+    lut: i > 0 ? lutOf(r) : null, intensity: i, mono: !!r?.look?.mono,
+    halation: clamp((r?.halation || 0) * i + glow, 0, 1.4), bloom: clamp((r?.bloom || 0) * i + glow * 0.35, 0, 0.7), grain: clamp((r?.grain || 0) * i + S.grain / 100),
+    fog: fxAmount("fog"), leak: fxAmount("leak"), dust: fxAmount("dust"), vignette: fxAmount("vignette"),
+    over: overCanvas, frame: S.frame, date: S.stamp ? photo.date || new Date() : null, compare: S.compare
+  };
+}
+const plain = (r) => ({ exposure: 0, contrast: 0, warmth: 0, highlights: 0, shadows: 0, lut: r ? lutOf(r) : null, intensity: 1, mono: !!r?.look?.mono, halation: r?.halation || 0, bloom: r?.bloom || 0, grain: 0, fog: r?.fx?.fog || 0, leak: r?.fx?.leak || 0, dust: 0, vignette: r?.fx?.vignette || 0 });
+
+let queued = false;
+function draw() {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => { queued = false; if (!photo) return; view.render(params(photo.w, photo.h)); place(); });
+}
+
+// ----- Zoom, kéo, nhấn giữ -----
+const stage = $("stage"), Z = { k: 1, x: 0, y: 0 }, touches = new Map();
+let hold = 0, moved = 0, lastTap = 0;
+function place() {
+  const c = $("view"), W = stage.clientWidth, H = stage.clientHeight, fit = Math.min(W / c.width, H / c.height), s = fit * Z.k, mx = Math.max((c.width * s - W) / 2, 0), my = Math.max((c.height * s - H) / 2, 0);
+  Z.x = clamp(Z.x, -mx, mx); Z.y = clamp(Z.y, -my, my);
+  c.style.transform = `translate(${(W - c.width * s) / 2 + Z.x}px,${(H - c.height * s) / 2 + Z.y}px) scale(${s})`;
+}
+function zoom(k, cx, cy) {
+  const b = stage.getBoundingClientRect(), ax = cx - b.left - b.width / 2, ay = cy - b.top - b.height / 2, n = clamp(k, 1, 8), q = n / Z.k;
+  Z.x = ax - (ax - Z.x) * q; Z.y = ay - (ay - Z.y) * q; Z.k = n; place();
+}
+function compare(on) { clearTimeout(hold); if (S.compare === on) return; S.compare = on; tag(); draw(); }
+function tag() { const t = S.compare ? "Ảnh gốc" : photo?.sample ? "Ảnh mẫu. Chọn ảnh của bạn để bắt đầu" : ""; $("tag").textContent = t; $("tag").hidden = !t; }
+stage.addEventListener("pointerdown", e => {
+  stage.setPointerCapture(e.pointerId); touches.set(e.pointerId, [e.clientX, e.clientY]); moved = 0;
+  clearTimeout(hold); if (touches.size === 1) hold = setTimeout(() => compare(true), 180); else compare(false);
+});
+stage.addEventListener("pointermove", e => {
+  const p = touches.get(e.pointerId);
+  if (!p) return;
+  const dx = e.clientX - p[0], dy = e.clientY - p[1], other = [...touches].find(t => t[0] !== e.pointerId)?.[1];
+  moved += Math.hypot(dx, dy);
+  if (other) {
+    const d0 = Math.hypot(p[0] - other[0], p[1] - other[1]), d1 = Math.hypot(e.clientX - other[0], e.clientY - other[1]);
+    Z.x += dx / 2; Z.y += dy / 2; if (d0 > 0) zoom(Z.k * d1 / d0, (e.clientX + other[0]) / 2, (e.clientY + other[1]) / 2);
+  } else if (!S.compare && moved > 8) { clearTimeout(hold); if (Z.k > 1) { Z.x += dx; Z.y += dy; place(); } }
+  touches.set(e.pointerId, [e.clientX, e.clientY]);
+});
+const release = e => {
+  if (!touches.delete(e.pointerId)) return;
+  const was = S.compare; compare(false);
+  if (e.type === "pointerup" && !was && moved < 8 && !touches.size) {
+    if (e.timeStamp - lastTap < 300) { zoom(Z.k > 1.01 ? 1 : 3, e.clientX, e.clientY); lastTap = 0; } else lastTap = e.timeStamp;
+  }
+};
+stage.addEventListener("pointerup", release); stage.addEventListener("pointercancel", release);
+stage.addEventListener("wheel", e => { e.preventDefault(); zoom(Z.k * Math.exp(-e.deltaY * 0.002), e.clientX, e.clientY); }, { passive: false });
+stage.addEventListener("contextmenu", e => e.preventDefault());
+new ResizeObserver(() => photo && place()).observe(stage);
+
+// ----- Nạp ảnh -----
+const canvasOf = (src, w, h) => {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d", view.p3 ? { colorSpace: "display-p3" } : undefined); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, w, h); return c;
+};
+const fitTo = (w, h, long) => { const k = Math.min(1, long / Math.max(w, h)); return [Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))]; };
+
+function use(source, w, h, extra) {
+  photo = { source, fullW: w, fullH: h, ratio: w / h, ...extra };
+  [photo.w, photo.h] = fitTo(w, h, viewSize);
+  photo.preview = canvasOf(source, photo.w, photo.h);
+  view.setImage(photo.preview);
+  Object.assign(Z, { k: 1, x: 0, y: 0 });
+  tag(); draw(); thumbs();
+}
+async function open(file) {
+  const id = ++loadId, url = URL.createObjectURL(file), img = new Image();
+  toast("Đang mở ảnh…", 0);
+  try {
+    const exif = readExif(new Uint8Array(await file.slice(0, 1 << 19).arrayBuffer()));
+    img.src = url; await img.decode();
+    if (id !== loadId) { URL.revokeObjectURL(url); return; }
+    if (photo?.url) URL.revokeObjectURL(photo.url);
+    Object.assign(S, fresh());
+    use(img, img.naturalWidth, img.naturalHeight, { url, exif: exif?.segment, date: exif?.date });
+    adjustUI(); toast("");
+  } catch (e) { console.error(e); URL.revokeObjectURL(url); if (id === loadId) toast("Không mở được ảnh này. Hãy thử ảnh JPEG, PNG hoặc HEIC khác."); }
+}
+$("file").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) open(f); };
+addEventListener("dragover", e => e.preventDefault());
+addEventListener("drop", e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) /\.cube$/i.test(f.name) ? addLut(f) : open(f); });
+
+// Ảnh mẫu vẽ bằng code: đồi thông, hồ, nhà gỗ sáng đèn lúc hoàng hôn
+function sample() {
+  const c = document.createElement("canvas"), W = c.width = 1200, H = c.height = 1500, x = c.getContext("2d");
+  const grad = (y0, y1, ...s) => { const g = x.createLinearGradient(0, y0, 0, y1); s.forEach((v, i) => g.addColorStop(i / (s.length - 1), v)); return g; };
+  x.fillStyle = grad(0, 820, "#4f7fb8", "#8fb0d0", "#f0c9a4", "#f7b27a"); x.fillRect(0, 0, W, H);
+  const sun = x.createRadialGradient(800, 640, 10, 800, 640, 420); sun.addColorStop(0, "#fffbe8"); sun.addColorStop(0.13, "#fff0c4"); sun.addColorStop(0.2, "#ffd9a088"); sun.addColorStop(1, "#ffc98000"); x.fillStyle = sun; x.fillRect(0, 0, W, H);
+  let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const hill = (y, a, f, p, fill) => { x.fillStyle = fill; x.beginPath(); x.moveTo(0, H); for (let i = 0; i <= W; i += 10) x.lineTo(i, y + Math.sin(i * f + p) * a + Math.sin(i * f * 2.7 + p * 2) * a * 0.35); x.lineTo(W, H); x.fill(); };
+  hill(700, 60, 0.005, 1, "#93a5b4"); hill(780, 50, 0.007, 3, "#6f8c8c"); hill(860, 40, 0.006, 5, "#55795f");
+  const pine = (px, py, h, col, lit) => { x.fillStyle = "#4a3526"; x.fillRect(px - h * 0.02, py - h * 0.2, h * 0.04, h * 0.2); for (let i = 0; i < 6; i++) { const t = i / 6, w = h * (0.23 - 0.03 * i), y = py - h * (0.12 + t * 0.8); for (const [f, q] of [[col, -1], [lit, 0]]) { x.fillStyle = f; x.beginPath(); x.moveTo(px, y - h * 0.24); x.lineTo(px + w, y); if (q) x.lineTo(px - w, y); else x.lineTo(px + w * 0.2, y); x.fill(); } } };
+  for (let i = 0; i < 26; i++) pine(i * 48 + rnd() * 30, 915 + rnd() * 30, 110 + rnd() * 80, "#3d6350", "#587c58");
+  x.fillStyle = grad(930, 1240, "#e7b48c", "#7fa0ae", "#4d7389"); x.fillRect(0, 930, W, 330);
+  for (let i = 0; i < 70; i++) { const y = 935 + i * 4.4; x.fillStyle = `rgba(255,238,200,${0.6 - i * 0.007})`; const w = 30 + rnd() * 120; x.fillRect(800 - w / 2 + (rnd() - 0.5) * 60, y, w, 2.2); }
+  hill(1240, 26, 0.006, 2, "#54803c"); hill(1330, 24, 0.009, 4, "#3c6430");
+  x.fillStyle = "#0003"; x.beginPath(); x.ellipse(330, 1262, 210, 20, 0, 0, 7); x.fill();
+  x.fillStyle = "#8a5a3a"; x.fillRect(190, 1080, 270, 180); x.fillStyle = "#6d4429"; x.fillRect(190, 1080, 80, 180);
+  for (let i = 0; i < 9; i++) { x.fillStyle = "#0002"; x.fillRect(190, 1098 + i * 20, 270, 3); }
+  x.fillStyle = "#a33a2c"; x.beginPath(); x.moveTo(150, 1090); x.lineTo(320, 960); x.lineTo(500, 1090); x.fill(); x.fillStyle = "#7c281f"; x.beginPath(); x.moveTo(150, 1090); x.lineTo(320, 960); x.lineTo(270, 1090); x.fill();
+  for (const wx of [292, 384]) { x.fillStyle = "#fff3c4"; x.fillRect(wx, 1130, 50, 62); x.fillStyle = "#6d4429"; x.fillRect(wx + 23, 1130, 4, 62); x.fillRect(wx, 1158, 50, 4); }
+  pine(70, 1330, 420, "#20402f", "#3a5f3c"); pine(1090, 1390, 560, "#1c3a2b", "#365a38"); pine(960, 1350, 330, "#274b36", "#426a40");
+  for (let i = 0; i < 420; i++) { const y = 1290 + rnd() ** 0.7 * 200, r = 3 + (y - 1290) * 0.035 + rnd() * 3, px = rnd() * W, col = ["#f4b81e", "#ffd23c", "#e2557f", "#f7f1e4"][Math.floor(rnd() * 4)]; x.fillStyle = "#2f5228"; x.fillRect(px - 1, y, 2, r * 3); x.fillStyle = col; for (let k = 0; k < 5; k++) { x.beginPath(); x.arc(px + Math.cos(k * 1.257) * r * 0.75, y + Math.sin(k * 1.257) * r * 0.75, r * 0.6, 0, 7); x.fill(); } }
+  return c;
+}
+
+// ----- EXIF: đọc ngày chụp và giữ nguyên khối EXIF khi lưu -----
+function readExif(b) {
+  if (b[0] !== 0xff || b[1] !== 0xd8) return null;
+  let p = 2;
+  while (p + 4 < b.length && b[p] === 0xff && b[p + 1] !== 0xda) {
+    const len = b[p + 2] << 8 | b[p + 3];
+    if (b[p + 1] === 0xe1 && String.fromCharCode(...b.subarray(p + 4, p + 8)) === "Exif" && p + 2 + len <= b.length) {
+      const segment = b.slice(p, p + 2 + len);
+      try { return { segment, date: patchExif(segment) }; } catch { return null; } // EXIF hỏng: bỏ qua, ảnh vẫn dùng được
+    }
+    p += 2 + len;
+  }
+  return null;
+}
+// Đặt orientation = 1 (pixel đã xoay đúng), bỏ thumbnail cũ, cập nhật kích thước. Trả về ngày chụp.
+function patchExif(seg, w, h) {
+  const v = new DataView(seg.buffer, seg.byteOffset + 10, seg.length - 10), le = v.getUint16(0) === 0x4949, u16 = o => v.getUint16(o, le), u32 = o => v.getUint32(o, le);
+  let date = null;
+  const walk = (at, first) => {
+    const n = u16(at);
+    for (let i = 0; i < n; i++) {
+      const e = at + 2 + i * 12, t = u16(e);
+      if (t === 0x0112) v.setUint16(e + 8, 1, le);
+      if (t === 0x8769) walk(u32(e + 8), false);
+      if (w && (t === 0xa002 || t === 0xa003)) { const val = t === 0xa002 ? w : h; u16(e + 2) === 3 ? v.setUint16(e + 8, val, le) : v.setUint32(e + 8, val, le); }
+      if (t === 0x9003) { const o = u32(e + 8), s = Array.from({ length: 19 }, (_, k) => String.fromCharCode(v.getUint8(o + k))).join("").match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/); if (s) date = new Date(+s[1], s[2] - 1, +s[3], +s[4], +s[5], +s[6]); }
+    }
+    if (first) v.setUint32(at + 2 + n * 12, 0, le);
+  };
+  walk(u32(4), true);
+  return date;
+}
+
+// ----- Lưu -----
+let result = null;
+$("save").onclick = async () => {
+  const button = $("save");
+  button.disabled = true; toast("Đang xử lý ảnh ở độ phân giải gốc…", 0);
+  await new Promise(r => setTimeout(r, 60)); // cho thông báo kịp hiện
+  try {
+    const f = frameBox(S.frame, photo.fullW, photo.fullH), gl = work.gl, lim = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
+    const k = Math.min(1, Math.sqrt(MAX_AREA / (f.W * f.H)), lim / Math.max(f.W, f.H)), w = Math.floor(photo.fullW * k), h = Math.floor(photo.fullH * k);
+    const full = canvasOf(photo.source, w, h);
+    work.setImage(full); full.width = full.height = 0;
+    work.render({ ...params(w, h), compare: false });
+    const W = work.canvas.width, H = work.canvas.height;
+    if (gl.isContextLost() || gl.drawingBufferWidth !== W) throw Error("GPU hết bộ nhớ");
+    let blob = await new Promise(r => work.canvas.toBlob(r, "image/jpeg", 0.95));
+    if (!blob) throw Error("toBlob trả về rỗng");
+    if (photo.exif) { const s = photo.exif.slice(); patchExif(s, W, H); blob = new Blob([blob.slice(0, 2), s, blob.slice(2)], { type: "image/jpeg" }); }
+    result = new File([blob], "LuminaFilm-" + (S.recipe?.id.replace(/[^a-z0-9]+/gi, "-") || "goc") + ".jpg", { type: "image/jpeg" });
+    if ($("result").src) URL.revokeObjectURL($("result").src);
+    $("result").src = URL.createObjectURL(result);
+    $("sheet-info").textContent = `${W} × ${H}, ${(blob.size / 1e6).toFixed(1)} MB` + (k < 1 ? `, thu nhỏ từ ${photo.fullW} × ${photo.fullH} do giới hạn trình duyệt` : "");
+    $("share").hidden = !(inFrame === false && navigator.canShare?.({ files: [result] }));
+    $("sheet").hidden = false; toast("");
+  } catch (e) { console.error(e); toast("Không xử lý được ảnh. Hãy đóng bớt ứng dụng khác rồi thử lại."); }
+  finally { shrink(); button.disabled = false; }
+};
+// Trả bộ nhớ của ảnh full-res ngay sau khi lưu
+function shrink() { if (work.gl.isContextLost()) return; const [w, h] = fitTo(photo.fullW, photo.fullH, 260); work.setImage(canvasOf(photo.preview, w, h)); work.canvas.width = work.canvas.height = 1; }
+$("close").onclick = () => { $("sheet").hidden = true; };
+addEventListener("keydown", e => { if (e.key === "Escape") $("sheet").hidden = true; });
+$("share").onclick = async () => { try { await navigator.share({ files: [result] }); } catch (e) { if (e.name !== "AbortError") toast("Không chia sẻ được. Hãy nhấn giữ vào ảnh để lưu."); } };
+
+const inFrame = window.self !== window.top;
+let saveFile = null;
+if (!inFrame) saveFile = async f => { const a = document.createElement("a"); a.href = $("result").src; a.download = f.name; a.click(); };
+else window.claude?.use?.("downloads").then(d => { if (d) { saveFile = f => d.save({ filename: f.name, data: f }); $("download").hidden = false; } }).catch(() => {});
+$("download").hidden = !saveFile;
+$("download").onclick = async () => { try { await saveFile(result); } catch { toast("Chưa tải được. Hãy nhấn giữ vào ảnh để lưu."); } };
+
+// ----- Giao diện -----
+let toastTimer = 0;
+function toast(text, ms = 3500) { clearTimeout(toastTimer); $("toast").textContent = text; $("toast").hidden = !text; if (text && ms) toastTimer = setTimeout(() => toast(""), ms); }
+const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const press = (b, on) => b.setAttribute("aria-pressed", on);
+
+const tiles = new Map(); // id → canvas thumbnail
+const tileOf = id => { let c = tiles.get(id); if (!c) tiles.set(id, c = el("canvas", { width: 148, height: 148 })); return c; };
+function filmUI() {
+  $("groups").replaceChildren(...GROUPS.map(g => { const b = el("button", { textContent: g, onclick: () => { S.group = g; filmUI(); $("films").scrollLeft = 0; } }); press(b, g === S.group); return b; }));
+  const list = [null, ...RECIPES.filter(r => r.group === S.group)].map(r => {
+    const b = el("button", { className: "film", onclick: () => choose(r) }, tileOf(r?.id || "goc"), r?.name || "Ảnh gốc"); b.dataset.id = r?.id || "goc"; return b;
+  });
+  if (S.group === "LUT của tôi") list.push(el("button", { className: "film", onclick: () => $("lut-file").click() }, el("span", { textContent: "+" }), "Nhập file .cube"));
+  $("films").replaceChildren(...list); marks();
+  $("groups").querySelector("[aria-pressed=true]").scrollIntoView({ block: "nearest", inline: "center" }); // nhóm đang chọn luôn trong tầm nhìn
+}
+function marks() {
+  for (const b of $("films").children) if (b.dataset.id) press(b, b.dataset.id === (S.recipe?.id || "goc"));
+  const i = $("intensity"); i.disabled = !S.recipe; i.value = S.intensity; $("intensity-out").textContent = S.intensity + "%";
+}
+function choose(r) { S.recipe = r; navigator.vibrate?.(8); marks(); adjustUI(); draw(); remember(); }
+$("intensity").oninput = e => { S.intensity = +e.target.value; $("intensity-out").textContent = S.intensity + "%"; draw(); };
+$("intensity").onchange = remember;
+
+const get = (tab, k) => tab === "fx" ? fxValue(k) : S[k];
+const show = (k, v) => k === "exposure" ? (v > 0 ? "+" : "") + (v / 50).toFixed(1) + " EV" : (v > 0 && S.tab === "tune" ? "+" : "") + v;
+function adjustUI() {
+  const tab = S.tab;
+  $("tab-film").hidden = tab !== "film"; $("tab-adjust").hidden = tab === "film";
+  for (const b of $("tabs").children) press(b, b.dataset.tab === tab);
+  if (tab === "film") return;
+  const list = ADJUST[tab], cur = list.find(a => a.k === S.pick[tab]), v = get(tab, cur.k), input = $("amount");
+  $("amount-label").textContent = cur.n; input.min = cur.min; input.max = 100; input.value = v; $("amount-out").textContent = show(cur.k, v);
+  $("chips").replaceChildren(
+    ...list.map(a => { const n = get(tab, a.k), b = el("button", { onclick: () => { S.pick[tab] = a.k; adjustUI(); } }, a.n); if (n) b.append(el("b", { textContent: show(a.k, n) })); press(b, a === cur); return b; }),
+    ...TOGGLES[tab].map(([k, val, n]) => { const on = S[k] === val, b = el("button", { onclick: () => { S[k] = on ? (val === true ? false : null) : val; adjustUI(); draw(); } }, n); press(b, on); return b; }),
+    el("button", { textContent: "Đặt lại", onclick: () => { if (tab === "fx") Object.assign(S, { fx: {}, frame: null, stamp: false }); else for (const a of list) S[a.k] = 0; adjustUI(); draw(); } }));
+}
+$("amount").oninput = e => {
+  const tab = S.tab, k = S.pick[tab]; let v = +e.target.value;
+  if (tab === "tune" && Math.abs(v) < 3) v = 0; // hít nhẹ về 0
+  if (tab === "fx") S.fx[k] = v; else S[k] = v;
+  $("amount-out").textContent = show(k, v); draw();
+};
+$("amount").onchange = adjustUI;
+$("tabs").append(...TABS.map(([t, n]) => { const b = el("button", { textContent: n, onclick: () => { S.tab = t; adjustUI(); } }); b.dataset.tab = t; return b; }));
+
+let thumbRun = 0;
+async function thumbs() {
+  const run = ++thumbRun;
+  shrink();
+  // Nhóm đang mở được làm trước; mỗi khung hình một màu để giao diện không khựng.
+  const order = [null, ...RECIPES.filter(r => r.group === S.group), ...RECIPES.filter(r => r.group !== S.group)];
+  for (const r of order) {
+    await new Promise(q => setTimeout(q, 0));
+    if (run !== thumbRun || work.gl.isContextLost()) return;
+    if ($("save").disabled) { thumbRun++; setTimeout(thumbs, 1500); return; } // đang lưu ảnh lớn thì nhường GPU
+    paint(r);
+  }
+}
+function paint(r) {
+  work.render(plain(r));
+  const c = work.canvas, m = Math.min(c.width, c.height), x = tileOf(r?.id || "goc").getContext("2d");
+  x.drawImage(c, (c.width - m) / 2, (c.height - m) / 2, m, m, 0, 0, 148, 148);
+}
+
+async function addLut(file) {
+  try {
+    const lut = parseCube(await file.text()), r = { id: "cube-" + Date.now(), name: file.name.replace(/\.cube$/i, ""), group: "LUT của tôi", lut };
+    RECIPES.push(r); paint(r); S.group = r.group; choose(r); filmUI();
+  } catch (e) { toast(e.message); }
+}
+$("lut-file").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) addLut(f); };
+
+try {
+  view = new Renderer($("view")); work = new Renderer(document.createElement("canvas"));
+  for (const r of [view, work]) {
+    r.canvas.addEventListener("webglcontextlost", e => e.preventDefault());
+    // iOS có thể thu hồi GPU khi app chạy nền: dựng lại từ ảnh đang mở.
+    r.canvas.addEventListener("webglcontextrestored", () => { r.init(); if (r === view) { r.setImage(photo.preview); draw(); } else thumbs(); });
+  }
+  filmUI(); adjustUI();
+  const c = sample(); use(c, c.width, c.height, { sample: true });
+} catch (e) { console.error(e); toast(e.message, 0); $("save").disabled = true; }
+}
+</script>
+</body>
+</html>

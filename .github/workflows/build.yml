@@ -1,0 +1,61 @@
+name: Build iOS
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build cho iPhone (chưa ký)
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild build -project LuminaFilm.xcodeproj -scheme LuminaFilm -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            | tee build.log | grep -E 'error:|warning:|BUILD' 
+
+      - name: Đóng gói IPA
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/Build/Products/Release-iphoneos/LuminaFilm.app build/ipa/Payload/
+          cd build/ipa && zip -qry LuminaFilm-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LuminaFilm-unsigned-ipa
+          path: build/ipa/LuminaFilm-unsigned.ipa
+
+      # Mở app trên simulator: shader không nạp được thì app thoát ngay và bước này báo lỗi.
+      - name: Chạy thử trên simulator
+        run: |
+          set -eo pipefail
+          xcodebuild build -project LuminaFilm.xcodeproj -scheme LuminaFilm -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone')))")
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/LuminaFilm.app
+          PID=$(xcrun simctl launch "$UDID" com.example.LuminaFilm | awk '{print $NF}')
+          sleep 10
+          xcrun simctl io "$UDID" screenshot screen.png
+          kill -0 "$PID"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs
+          path: |
+            build.log
+            screen.png
+          if-no-files-found: ignore
