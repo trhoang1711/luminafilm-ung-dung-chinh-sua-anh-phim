@@ -49,7 +49,7 @@ Hai bản dùng hai mô hình khác nhau nên đôi khi gợi ý khác nhau.
 
 ## Làm nét và chỉnh sáng (chỉ bản web)
 
-- **Làm nét AI:** app đo độ mờ khi mở ảnh. Ảnh mờ được thu nhỏ về đúng lượng chi tiết thật rồi Real-ESRGAN dựng lại từng ô trên GPU. Khuôn mặt được trộn lại 35% ảnh gốc. Ảnh rung tay mạnh không cứu được.
+- **Làm nét AI:** app đo độ mờ của đường nét (ưu tiên vùng mặt, đã trừ nhiễu) và độ nhiễu của ảnh đêm khi mở ảnh. Ảnh mờ được thu nhỏ về đúng lượng chi tiết thật rồi Real-ESRGAN dựng lại từng ô trên GPU. Khuôn mặt được trộn lại 35% ảnh gốc. Ảnh rung tay mạnh không cứu được.
 - **Chỉnh sáng:** đo độ sáng, cháy sáng, bết tối và ám màu rồi đặt các thanh Tinh chỉnh.
 - **Xếp hạng màu:** thử các màu hợp bối cảnh lên chính ảnh đang mở, NIMA chấm điểm rồi chọn 3. `TASTE_BIAS` trừ đi thiên vị sẵn của mạng, mới đo trên 7 ảnh.
 

@@ -60,7 +60,7 @@ input[type=range]:disabled { opacity: .3; }
 .row::-webkit-scrollbar { display: none; }
 .row > * { flex: none; }
 .picks { gap: 8px; padding: 0 16px 4px; align-items: center; min-height: 44px; }
-.picks span { font-size: 14px; color: var(--dim); padding-right: 4px; }
+#why { padding: 0 20px 4px; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .picks button { border-radius: 18px; min-height: 36px; font-size: 14px; background: #1c1c1c; }
 .picks [aria-pressed=true] { background: #fff; color: #000; }
 .groups { padding: 0 8px; }
@@ -98,7 +98,7 @@ nav button { flex: 1; color: var(--dim); font-size: 15px; min-height: 48px; }
   nav { order: -1; border: 0; margin-bottom: 14px; }
   .tab { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .groups { flex-wrap: wrap; flex: none; padding: 0 10px; }
-  .picks { flex-wrap: wrap; flex: none; padding: 0 20px 8px; } .picks span { width: 100%; }
+  .picks { flex-wrap: wrap; flex: none; padding: 0 20px 8px; }
   .films { height: auto; flex: 1; flex-wrap: wrap; align-content: flex-start; overflow-y: auto; gap: 14px 11px; padding: 8px 20px 20px; }
   .chips { height: auto; }
 }
@@ -123,7 +123,8 @@ nav button { flex: 1; color: var(--dim); font-size: 15px; min-height: 48px; }
   <section id="panel">
     <div class="tab" id="tab-film">
       <div class="slider"><div><label for="intensity">Cường độ</label><button class="mini" id="fav" aria-label="Yêu thích màu này" title="Yêu thích"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9-9.3C2 7.400 4.200 5 7 5c2 0 3.800 1 5 3 1.200-2 3-3 5-3 2.800 0 5 2.400 4 5.700C19.500 15.400 12 20 12 20Z"/></svg></button><button class="mini" id="keep"></button><output id="intensity-out"></output></div><input type="range" id="intensity" min="0" max="100" step="1"></div>
-      <div class="row picks" id="picks" aria-live="polite"></div>
+      <div id="why" aria-live="polite"></div>
+      <div class="row picks" id="picks"></div>
       <div class="row groups" id="groups"></div>
       <div class="row films" id="films"></div>
     </div>
@@ -715,10 +716,11 @@ function overlay(w, h, amounts) {
 
 <script id="ai">
 // ===== Nhận diện bối cảnh, chạy trên máy người dùng =====
-// Bảng gợi ý và thứ tự ưu tiên giống AISceneAnalyzer.swift trong app iOS.
+// Bảng gợi ý và thứ tự ưu tiên giống AISceneAnalyzer.swift trong app iOS; riêng "Chân dung đêm" chỉ web có.
 const SCENES = {
   portrait: ["Chân dung", ["kodak.portra-400", "fuji.pro-400h", "trend.airy-korean"]],
   night: ["Chụp đêm", ["kodak.cinestill-800t", "80s.miami-1984", "trend.moody-tokyo"]],
+  nightface: ["Chân dung đêm", ["kodak.cinestill-800t", "kodak.portra-400", "fuji.classic-chrome"]],
   food: ["Đồ ăn & Cà phê", ["trend.fresh-food", "trend.cafe-moody", "kodak.gold-200"]],
   landscape: ["Phong cảnh", ["kodak.ektar-100", "fuji.classic-chrome", "season.summer"]],
   street: ["Đường phố & Kiến trúc", ["trend.ricoh-positive", "legend.leica", "legend.hp5"]],
@@ -728,7 +730,7 @@ const SCENES = {
 function decide({ face = 0, food = 0, nature = 0, urban = 0, luma, dark, autumn }) {
   const isDark = luma < 0.2 || (luma < 0.32 && dark > 0.55);
   let scene = "everyday";
-  if (face >= 0.015 && !(isDark && face < 0.06)) scene = "portrait";
+  if (face >= 0.015 && !(isDark && face < 0.06)) scene = isDark || (luma < 0.37 && dark > 0.2) ? "nightface" : "portrait"; // đèn đường, biển hiệu kéo độ sáng trung bình lên
   else if (isDark) scene = "night";
   else {
     const best = Math.max(food, nature, urban);
@@ -791,22 +793,25 @@ function autoLight(canvas, scene, face) {
     const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, y = 0.2126 * r + 0.7152 * g + 0.0722 * b, max = Math.max(r, g, b), u = (i / 4 % n + 0.5) / n, v = (Math.floor(i / 4 / n) + 0.5) / n;
     all.push(y); if (y > 0.97) blown++;
     if (face && u > face.x + face.w * 0.2 && u < face.x + face.w * 0.8 && v > face.y + face.h * 0.2 && v < face.y + face.h * 0.8) skin.push(y);
-    if (max > 0.25 && max < 0.95 && (max - Math.min(r, g, b)) / max < 0.22) { gray++; cast += (r - b) / max; } // vùng đáng lẽ trung tính
+    if (max > 0.25 && max < 0.95 && (max - Math.min(r, g, b)) / max < (scene === "nightface" ? 0.34 : 0.22)) { gray++; cast += (r - b) / max; } // vùng đáng lẽ trung tính
   }
   all.sort((a, b) => a - b); skin.sort((a, b) => a - b); blown /= all.length;
-  const at = (a, q) => a[Math.floor((a.length - 1) * q)], night = scene === "night", mid = at(all, 0.5), top = at(all, 0.97), low = at(all, 0.1), range = top - at(all, 0.03);
-  const useFace = skin.length > 12, now = useFace ? at(skin, 0.5) : mid, goal = useFace ? clamp(now, 0.5, 0.72) : night ? clamp(now, 0.14, 0.34) : clamp(now, 0.4, 0.58);
-  const want = clamp(Math.log2(lin(goal) / lin(Math.max(now, 0.02))) * 0.75, -0.9, 1.4), room = Math.log2(0.92 / lin(Math.max(top, 0.05))), ev = want > 0 ? Math.min(want, Math.max(room, want * 0.35)) : want;
+  const at = (a, q) => a[Math.floor((a.length - 1) * q)], night = scene === "night", nightface = scene === "nightface", mid = at(all, 0.5), top = at(all, 0.97), low = at(all, 0.1), range = top - at(all, 0.03);
+  const useFace = skin.length > 12, now = useFace ? at(skin, 0.5) : mid, goal = useFace ? clamp(now, nightface ? 0.67 : 0.54, 0.76) : night ? clamp(now, 0.14, 0.34) : clamp(now, 0.4, 0.58);
+  const want = clamp(Math.log2(lin(goal) / lin(Math.max(now, 0.02))) * 0.75, -0.9, 1), room = Math.log2(0.92 / lin(Math.max(top, 0.05))), ev = want > 0 ? Math.min(want, Math.max(room, want * 0.35)) : want;
   const step = (v, dead) => Math.abs(v) < dead ? 0 : Math.round(v);
   const set = {
     exposure: step(ev * 50, 5),
     shadows: step(night ? 0 : clamp((want - ev) * 45 + Math.max(0, 0.1 - low) * 220, 0, 45), 8),
-    highlights: step(-clamp((blown - 0.01) * 500, 0, 45), 8),
+    highlights: step(-clamp((blown - (nightface ? 0.004 : 0.01)) * 900, 0, 40), 8),
     contrast: step(night ? 0 : clamp((0.72 - range) * 90, 0, 30), 5),
     warmth: step(night || gray / all.length < 0.08 ? 0 : clamp(-(cast / gray - 0.02) * 220, -25, 25), 6)
   };
-  const notes = [ev > 0.12 && (useFace && mid > 0.42 ? "ngược sáng" : "hơi tối"), ev < -0.12 && "hơi sáng", set.contrast && "hơi nhạt", set.warmth < 0 ? "ngả vàng" : set.warmth > 0 && "ngả xanh"].filter(Boolean);
-  return { set, note: notes.slice(0, 2).join(", "), needed: Object.values(set).some(Boolean) };
+  if (nightface) { set.highlights = Math.min(set.highlights, -18); set.contrast = Math.max(set.contrast, 10); } // dịu đèn, giữ nền tối sâu khi nâng sáng mặt
+  const needed = Object.values(set).some(Boolean);
+  if (needed) set.clarity = face ? 14 : 20;
+  const notes = [ev > 0.12 && (useFace && mid > 0.42 ? "ngược sáng" : "hơi tối"), ev < -0.12 && "hơi sáng", !nightface && set.contrast && "hơi nhạt", set.warmth < 0 ? "ngả vàng" : set.warmth > 0 && "ngả xanh"].filter(Boolean);
+  return { set, note: notes.slice(0, 2).join(", "), needed };
 }
 
 // ===== TensorFlow.js: làm nét (Real-ESRGAN) và chấm thẩm mỹ (NIMA) =====
@@ -865,34 +870,41 @@ const tasteNet = once(async () => {
   };
 });
 
-// ----- Độ mờ: thu nhỏ d lần rồi phóng lại mà ảnh gần như không đổi thì chi tiết thật chỉ bằng 1/d ảnh. -----
-// Lấy vùng nét nhất trong 9 vùng, để ảnh xoá phông không bị coi là mờ.
-function blurOf(source, w, h) {
-  const n = Math.min(320, w, h), make = s => { const c = document.createElement("canvas"); c.width = c.height = s; return c.getContext("2d", { willReadFrequently: true }); };
-  const a = make(n), b = make(n);
+// ----- Độ mờ và nhiễu -----
+// Thu nhỏ d lần rồi phóng lại mà đường nét gần như không đổi thì chi tiết thật chỉ bằng 1/d ảnh.
+// Chỉ đo trên đường nét và trừ phần nhiễu đo ở vùng phẳng, nếu không hạt nhiễu ban đêm bị tính là chi tiết.
+// Có khuôn mặt thì lấy khuôn mặt làm chuẩn; không thì lấy 3 vùng nét nhất, để ảnh xoá phông không bị coi là mờ.
+function blurOf(source, w, h, face) {
+  const n = Math.min(320, w, h), make = s => { const c = document.createElement("canvas"); c.width = c.height = s; const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; return x; };
+  const a = make(n), b = make(n), steps = [1.5, 2, 3, 4];
   const luma = x => { const d = x.getImageData(0, 0, n, n).data, o = new Float32Array(n * n); for (let i = 0; i < o.length; i++) o[i] = 0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2]; return o; };
-  const best = { 1.5: 0, 2: 0, 3: 0, 4: 0 };
-  let seen = 0;
-  for (const v of [0.2, 0.5, 0.8]) for (const u of [0.2, 0.5, 0.8]) {
-    a.drawImage(source, clamp(w * u - n / 2, 0, w - n), clamp(h * v - n / 2, 0, h - n), n, n, 0, 0, n, n);
-    const full = luma(a), lost = d => {
-      const s = Math.round(n / d), t = make(s); t.imageSmoothingQuality = b.imageSmoothingQuality = "high";
-      t.drawImage(a.canvas, 0, 0, s, s); b.drawImage(t.canvas, 0, 0, n, n);
-      const q = luma(b); let e = 0, k = 0;
-      for (let y = 6; y < n - 6; y++) for (let x = 6; x < n - 6; x++) { const i = y * n + x; e += (full[i] - q[i]) ** 2; k++; }
-      return Math.sqrt(e / k);
-    };
-    const base = lost(16);
-    if (base < 3) continue; // vùng phẳng như trời, tường: không kết luận được
-    seen++;
-    for (const d in best) best[d] = Math.max(best[d], lost(+d) / base);
+  const through = d => { const s = Math.round(n / d), t = make(s); t.drawImage(a.canvas, 0, 0, s, s); b.drawImage(t.canvas, 0, 0, n, n); return luma(b); };
+  const zone = (cx, cy) => {
+    a.drawImage(source, clamp(cx - n / 2, 0, w - n), clamp(cy - n / 2, 0, h - n), n, n, 0, 0, n, n);
+    const full = luma(a), soft = through(4), at = [], grad = [];
+    for (let y = 8; y < n - 8; y++) for (let x = 8; x < n - 8; x++) { const i = y * n + x; at.push(i); grad.push(Math.hypot(soft[i + 3] - soft[i - 3], soft[i + 3 * n] - soft[i - 3 * n])); }
+    const sorted = Float32Array.from(grad).sort(), hi = sorted[Math.floor(sorted.length * 0.96)], lo = sorted[Math.floor(sorted.length * 0.4)];
+    if (hi < 14) return null; // vùng phẳng như trời, tường: không kết luận được
+    const lost = q => { let e = 0, en = 0, f = 0, fn = 0; at.forEach((i, k) => { const v = (full[i] - q[i]) ** 2; if (grad[k] >= hi) { e += v; en++; } else if (grad[k] <= lo && full[i] > 12 && full[i] < 243) { f += v; fn++; } }); return [e / en, fn > 200 ? f / fn : 0]; };
+    const [base] = lost(through(16)), out = { noise: Math.sqrt(lost(through(2))[1]) };
+    for (const d of steps) { const [e, f] = lost(through(d)); out[d] = Math.sqrt(Math.max(e - f, 0) / base); }
+    return out;
+  };
+  const list = [];
+  for (const v of [0.2, 0.5, 0.8]) for (const u of [0.2, 0.5, 0.8]) list.push(zone(w * u, h * v));
+  const seen = list.filter(Boolean), noise = seen.map(z => z.noise).sort((p, q) => p - q)[seen.length >> 1] || 0;
+  let judge = seen.sort((p, q) => q[2] - p[2]).slice(0, 3);
+  if (face) { // vùng mắt và vùng miệng
+    const own = [0.35, 0.75].map(k => zone((face.x + face.w / 2) * w, (face.y + face.h * k) * h)).filter(Boolean);
+    if (own.length) judge = own;
   }
-  let factor = 1;
-  if (seen) for (const d in best) if (best[d] < BLUR_LIMIT) factor = Math.max(factor, +d);
-  return { factor, best, seen };
+  const best = {}; let factor = 1;
+  for (const d of steps) { best[d] = judge.length ? judge.reduce((s, z) => s + z[d], 0) / judge.length : 1; if (best[d] < BLUR_LIMIT) factor = d; }
+  return { factor, best, noise, seen: seen.length };
 }
 const BLUR_LIMIT = 0.14;
 
+const CRISP = 0.9;
 // Làm nét từng ô. source: ảnh gốc w×h; factor: mức thu nhỏ trước khi AI dựng lại chi tiết gấp 4.
 async function sharpen(source, w, h, factor, faces, p3, progress) {
   const net = await sharpenNet(), space = p3 ? { colorSpace: "display-p3" } : undefined;
@@ -905,7 +917,10 @@ async function sharpen(source, w, h, factor, faces, p3, progress) {
     const x = i % cols * T, y = Math.floor(i / cols) * T, ox = clamp(x - P, 0, iw - tw), oy = clamp(y - P, 0, ih - th);
     const px = small.getImageData(ox, oy, tw, th, space).data, rgb = new Float32Array(tw * th * 3);
     for (let q = 0; q < tw * th; q++) for (let c = 0; c < 3; c++) rgb[q * 3 + c] = px[q * 4 + c] / 255;
-    const input = tf.tensor(rgb, [1, th, tw, 3]), result = net(input), v = await result.data(), img = new ImageData(tw * 4, th * 4, space);
+    const input = tf.tensor(rgb, [1, th, tw, 3]), raw = net(input);
+    // Tăng nhẹ độ gắt đường nét; lúc này nhiễu đã hết nên không bị nổi hạt.
+    const result = tf.tidy(() => raw.mul(1 + CRISP).sub(tf.avgPool(raw, 7, 1, "same").mul(CRISP)).clipByValue(0, 1)); raw.dispose();
+    const v = await result.data(), img = new ImageData(tw * 4, th * 4, space);
     input.dispose(); result.dispose();
     for (let q = 0, n = tw * th * 16; q < n; q++) { for (let c = 0; c < 3; c++) img.data[q * 4 + c] = v[q * 3 + c] * 255 + 0.5; img.data[q * 4 + 3] = 255; }
     tile.putImageData(img, 0, 0);
@@ -1231,7 +1246,7 @@ function patchExif(seg, w, h) {
 let result = null;
 $("save").onclick = async () => {
   const button = $("save");
-  if (job) return toast("Đang làm nét ảnh. Chờ xong hoặc chạm Dừng rồi lưu.");
+  if (job) { job.save = true; return toast("Đang làm nét ảnh, xong sẽ tự mở phần lưu."); }
   if (S.tab === "crop") setTab("film");
   button.disabled = true; toast("Đang xử lý ảnh ở độ phân giải gốc…", 0);
   await new Promise(r => setTimeout(r, 60)); // cho thông báo kịp hiện
@@ -1386,7 +1401,9 @@ $("tabs").append(...TABS.map(([t, n]) => { const b = el("button", { textContent:
 let hint = null;
 function hintUI() {
   if (!hint) return;
-  const kids = [el("span", { textContent: `✨ ${hint.label}${hint.light?.note ? ", " + hint.light.note : ""} • ${hint.ai ? "Gợi ý bởi AI" : "Gợi ý theo màu ảnh"}` })];
+  const auto = el("button", { textContent: "✨ Tự động", onclick: beautify }); press(auto, beautiful());
+  $("why").textContent = `${hint.label}${hint.light?.note ? ", " + hint.light.note : ""} • ${hint.ai ? "Gợi ý bởi AI" : "Gợi ý theo màu ảnh"}`;
+  const kids = [auto];
   if (hint.light?.needed) { const b = el("button", { textContent: "☀ Chỉnh sáng", onclick: relight }); press(b, lightOn()); kids.push(b); }
   $("picks").replaceChildren(...kids, ...hint.ids.map(id => {
     const r = find(id), b = el("button", { textContent: r.name, onclick: () => { hint.used = true; S.group = r.group; choose(r); filmUI(); } }); press(b, S.recipe === r); return b;
@@ -1394,6 +1411,16 @@ function hintUI() {
 }
 // Chạm lần nữa thì bỏ chỉnh sáng
 const lightOn = () => !!hint?.light?.needed && Object.entries(hint.light.set).every(([k, v]) => S[k] === v);
+// Một chạm: chỉnh sáng + màu hợp nhất ở 85%. Chạm lần nữa thì trả về ảnh gốc.
+const beautiful = () => S.recipe?.id === hint.ids[0] && S.intensity === 85 && Object.entries(hint.light.set).every(([k, v]) => S[k] === v);
+function beautify() {
+  const off = beautiful();
+  hint.used = true;
+  S.recipe = off ? null : find(hint.ids[0]); S.intensity = off ? 100 : 85;
+  for (const k in hint.light.set) S[k] = off ? 0 : hint.light.set[k];
+  if (S.recipe) S.group = S.recipe.group;
+  navigator.vibrate?.(8); filmUI(); adjustUI(); draw(); remember(); commit();
+}
 function relight() {
   if (!hint) return;
   if (!hint.light.needed) return toast("Ánh sáng ảnh này đã cân bằng, không cần chỉnh.");
@@ -1406,6 +1433,7 @@ function relight() {
 // Màu hợp từng bối cảnh, xếp theo độ ưu tiên. AI thẩm mỹ thử từng màu lên chính ảnh này rồi chọn 3.
 const POOL = {
   portrait: ["kodak.portra-400", "fuji.pro-400h", "trend.airy-korean", "fuji.nostalgic-neg", "kodak.gold-200", "fuji.classic-chrome", "trend.old-money", "season.spring", "legend.leica"],
+  nightface: ["kodak.cinestill-800t", "kodak.portra-400", "fuji.classic-chrome", "fuji.pro-400h", "fuji.classic-neg", "trend.moody-tokyo", "trend.old-money", "legend.leica"],
   night: ["kodak.cinestill-800t", "80s.miami-1984", "trend.moody-tokyo", "fuji.classic-neg", "dalat.pho-dem", "vn.hoi-an", "vn.saigon-mua", "legend.leica"],
   food: ["trend.fresh-food", "trend.cafe-moody", "kodak.gold-200", "kodak.ultramax-400", "fuji.nostalgic-neg", "vintage.warm-antique", "legend.agfa-vista"],
   landscape: ["kodak.ektar-100", "fuji.classic-chrome", "season.summer", "fuji.velvia", "season.winter", "dalat.rung-thong", "vintage.kodachrome", "fuji.superia-400", "dalat.suong-som"],
@@ -1422,7 +1450,7 @@ function tint(canvas, box) { // số đo của một ô ảnh: cháy sáng, bế
   return { hot: hot / 2304, dead: dead / 2304, hue: Math.atan2(b, a), chroma: Math.hypot(a, b) / 2304 };
 }
 async function rank(p, found) {
-  const score = await tasteNet(), pool = [...new Set([...found.ids, ...POOL[found.scene]])], face = found.scene === "portrait" && found.boxes[0], list = [];
+  const score = await tasteNet(), pool = [...new Set([...found.ids, ...POOL[found.scene]])], face = /portrait|nightface/.test(found.scene) && found.boxes[0], list = [];
   let zone = null; // khuôn mặt trong ô vuông 148px cắt giữa ảnh
   if (face) { const m = Math.min(p.srcW, p.srcH), at = (v, s) => (v * s - (s - m) / 2) / m * 148, z = [at(face.x + face.w * 0.25, p.srcW), at(face.y + face.h * 0.25, p.srcH), face.w * 0.5 * p.srcW / m * 148, face.h * 0.5 * p.srcH / m * 148]; if (z[0] >= 0 && z[1] >= 0 && z[0] + z[2] <= 148 && z[1] + z[3] <= 148) zone = z; }
   const look = async r => { paint(r); const c = tileOf(r?.id || "goc"); return { v: await score(c), all: tint(c), skin: zone && tint(c, zone) }; };
@@ -1430,60 +1458,65 @@ async function rank(p, found) {
   for (const [i, id] of pool.entries()) {
     if (photo !== p || S.tab === "crop" || $("save").disabled) return null;
     const q = await look(find(id));
-    let v = (q.v - raw.v - (TASTE_BIAS[id] || 0)) + (i < 3 ? 0.12 : 0.06 * (1 - i / pool.length)); // màu kinh điển của bối cảnh được ưu tiên nhẹ
+    let v = (q.v - raw.v - (TASTE_BIAS[id] || 0)) * 0.7 + (i < 3 ? 0.12 : 0.06 * (1 - i / pool.length)); // màu kinh điển của bối cảnh được ưu tiên nhẹ
     v -= Math.max(0, q.all.hot - raw.all.hot) * 2 + Math.max(0, q.all.dead - raw.all.dead - 0.02) * 1.5;
-    if (q.skin && raw.skin.chroma > 0.02 && !find(id).look.mono) v -= Math.max(0, Math.abs(q.skin.hue - raw.skin.hue) - 0.2) * 0.6; // da lệch màu
+    if (q.skin && raw.skin.chroma > 0.02 && !find(id).look.mono) v -= Math.max(0, Math.abs(q.skin.hue - raw.skin.hue) - 0.08) * 1.5 + Math.max(0, 0.75 - q.skin.chroma / raw.skin.chroma) * 0.8; // da lệch màu hoặc tái
     list.push([v, id]);
   }
-  return list.sort((a, b) => b[0] - a[0]).slice(0, 3).map(q => q[1]);
+  // Màu tiêu biểu của bối cảnh luôn có mặt; hai chỗ còn lại dành cho màu điểm cao nhất.
+  const best = list.sort((a, b) => b[0] - a[0]).map(q => q[1]), top = best.slice(0, 3);
+  if (!top.includes(found.ids[0])) top[2] = found.ids[0];
+  return top;
 }
 
 const sameHint = () => hint && !hint.used;
 async function suggest() {
-  const p = photo, lit = h => ({ ...h, light: autoLight(p.base, h.scene, h.scene === "portrait" ? h.boxes?.[0] : null) });
+  const p = photo, lit = h => ({ ...h, light: autoLight(p.base, h.scene, /portrait|nightface/.test(h.scene) ? h.boxes?.[0] : null) });
   hint = lit(quickGuess(p.base)); hintUI();
   if (p.sample) return; // ảnh mẫu không cần tải model
   try {
     const found = await analyze(p.base);
     if (photo !== p) return;
-    p.faces = found.boxes;
+    p.faces = found.boxes; p.dark = /night/.test(found.scene);
     if (sameHint()) { hint = lit(found); hintUI(); } // đã chạm gợi ý thì không đổi dưới tay người dùng
     const ids = await rank(p, found);
     if (photo === p && ids && sameHint()) { hint.ids = ids; hintUI(); }
   } catch (e) { console.warn("Không tải được AI, dùng gợi ý theo màu ảnh:", e); }
-  if (photo === p && !p.sharp && !job && blurry(p)) crisp(75, true);
+  if (photo === p && !p.sharp && !job && flaw(p)) crisp(80, true);
 }
 
 // ----- Làm nét AI -----
-const LONG_ENOUGH = 1400; // cạnh dài chi tiết thật dưới mức này và ảnh mờ từ 2 lần trở lên thì tự làm nét
-const blurry = p => { p.blur ||= blurOf(p.source, p.srcW, p.srcH); return p.blur.factor >= 2 && Math.max(p.srcW, p.srcH) / p.blur.factor < LONG_ENOUGH; };
+// Tự làm nét khi đường nét mờ (chi tiết thật dưới 2200px cạnh dài) hoặc ảnh đêm nhiều nhiễu (ban ngày hoa văn nhỏ dễ bị nhầm là nhiễu). NOISY tính theo mức xám 0...255.
+const LONG_ENOUGH = 2200, NOISY = 1.1;
+const assess = p => p.blur ||= blurOf(p.source, p.srcW, p.srcH, p.faces?.[0]);
+const flaw = p => { const q = assess(p); return [q.factor >= 1.5 && Math.max(p.srcW, p.srcH) / q.factor < LONG_ENOUGH && "hơi mờ", p.dark && q.noise > NOISY && "bị nhiễu"].filter(Boolean).join(" và "); };
 let job = null;
 function stopJob() { if (job) { job.off = true; job = null; $("job").hidden = true; } }
 $("job-stop").onclick = stopJob;
 async function crisp(amount, auto) {
   const p = photo, me = job = {}, say = s => { if (job === me) { $("job").firstChild.textContent = s; $("job").hidden = false; } };
-  blurry(p);
-  // Mạng chỉ xử lý nổi khoảng 1,3MP đầu vào. Ảnh nét mà phải thu nhỏ hơn mức đó thì AI làm mất chi tiết thật, nên không chạy.
-  const need = Math.max(1, Math.sqrt(p.srcW * p.srcH / 1.3e6)), factor = Math.max(need, Math.min(p.blur.factor, 3));
-  if (need > p.blur.factor * 1.35) { job = null; return toast("Ảnh này đã đủ nét, làm nét AI sẽ không đẹp hơn."); }
-  say(auto ? "Ảnh hơi mờ, đang tải AI làm nét…" : "Đang tải AI làm nét…");
+  const issue = flaw(p), title = issue ? "Ảnh " + issue + ", đang" : "Đang";
+  // Mạng chỉ xử lý khoảng 1,4MP đầu vào, và ảnh trên 1,5MP thì thu nhỏ nhẹ cho kết quả sạch hơn.
+  const area = p.srcW * p.srcH, factor = Math.max(Math.sqrt(area / 1.4e6), Math.min(p.blur.factor, 3), area > 1.5e6 ? 1.5 : 1);
+  say(title + " tải AI làm nét…");
   let t0 = 0;
   try {
     const done = await sharpen(p.source, p.srcW, p.srcH, factor, p.faces || [], view.p3, async (v, n) => {
       if (n === 1) t0 = performance.now(); // ô đầu gồm cả thời gian khởi động
       const left = n > 1 ? (performance.now() - t0) / (n - 1) * (n / v - n) / 1000 : 0;
-      if (auto && n === 3 && left > 60) { stopJob(); toast("Ảnh hơi mờ. Máy này cần khoảng " + Math.ceil(left / 60) + " phút để làm nét.", 9000, ["Vẫn làm", () => photo === p && !job && crisp(amount)]); }
-      say(`${auto ? "Ảnh hơi mờ, đang làm nét" : "Đang làm nét"} ${Math.round(v * 100)}%${left > 3 ? `, còn ${Math.ceil(left)} giây` : ""}`);
+      if (auto && n === 3 && left > 60) { stopJob(); toast("Ảnh " + issue + ". Máy này cần khoảng " + Math.ceil(left / 60) + " phút để làm nét.", 9000, ["Vẫn làm", () => photo === p && !job && crisp(amount)]); }
+      say(`${title} làm nét ${Math.round(v * 100)}%${left > 3 ? `, còn ${Math.ceil(left)} giây` : ""}`);
       await new Promise(r => setTimeout(r, 0)); // nhường cho thao tác của người dùng
       return !me.off;
     });
     if (!done || me.off || photo !== p) return;
     stopJob(); p.sharp = done; S.sharp = amount;
     regeo(); adjustUI(); commit(); if (S.tab !== "crop") thumbs();
-    toast("Đã làm nét bằng AI. Nhấn giữ ảnh để so sánh, chỉnh mức ở Tinh chỉnh.", 5000);
+    toast(issue || auto ? "Đã làm nét bằng AI. Nhấn giữ ảnh để so sánh, chỉnh mức ở Tinh chỉnh." : "Đã làm nét. Ảnh vốn đã khá nét nên khác biệt sẽ ít.", 5000);
+    if (me.save) $("save").click();
   } catch (e) {
     console.warn("Làm nét lỗi:", e);
-    if (job === me) { stopJob(); if (!auto) toast("Không chạy được AI làm nét trên máy này. Kiểm tra mạng rồi thử lại."); }
+    if (job === me) { stopJob(); if (me.save) $("save").click(); if (!auto) toast("Không chạy được AI làm nét trên máy này. Kiểm tra mạng rồi thử lại."); }
   }
 }
 
