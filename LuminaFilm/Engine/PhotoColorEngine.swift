@@ -27,7 +27,7 @@ enum PhotoEngineError: LocalizedError {
     }
 }
 
-/// Pipeline: Exposure → Tone → Halation/Bloom → LUT phim → Intensity → Grain → Date stamp.
+/// Pipeline: Exposure → Tone → Quang sai → Micro-contrast → Halation/Bloom → LUT phim → Intensity → Effects → Grain → Date stamp.
 /// Preview và export dùng chung đúng một hàm `render`, nên ảnh lưu ra khớp với ảnh xem trước.
 final class PhotoColorEngine: @unchecked Sendable {
     static let shared = PhotoColorEngine()
@@ -47,7 +47,8 @@ final class PhotoColorEngine: @unchecked Sendable {
     private var stampCache: (key: String, image: CIImage)?
 
     private struct Kernels {
-        let tone, mask, halation, mix, grain: CIColorKernel
+        let tone, clarity, mask, halation, mix, effects, grain: CIColorKernel
+        let chroma: CIKernel
 
         init() throws {
             guard let url = Bundle.main.url(forResource: "default", withExtension: "metallib") else {
@@ -58,6 +59,9 @@ final class PhotoColorEngine: @unchecked Sendable {
                 try CIColorKernel(functionName: name, fromMetalLibraryData: data)
             }
             tone = try load("toneAdjust")
+            clarity = try load("localContrast")
+            effects = try load("filmEffects")
+            chroma = try CIKernel(functionName: "chromaticAberration", fromMetalLibraryData: data)
             mask = try load("highlightMask")
             halation = try load("halationComposite")
             mix = try load("intensityMix")
@@ -151,6 +155,16 @@ final class PhotoColorEngine: @unchecked Sendable {
             ]) ?? image
         }
 
+        let chroma = min(max((recipe?.chroma ?? 0) * intensity + settings.chroma, 0), 1)
+        if chroma > 0.001 {
+            image = addChromaticAberration(to: image, extent: extent, amount: chroma)
+        }
+        let clarity = min(max((recipe?.clarity ?? 0) * intensity + settings.clarity, -1), 1)
+        if abs(clarity) > 0.001 {
+            let around = image.clampedToExtent().applyingGaussianBlur(sigma: Double(longSide) * 0.014).cropped(to: extent)
+            image = kernels.clarity.apply(extent: extent, arguments: [image, around, clarity]) ?? image
+        }
+
         // Halation xảy ra khi phim đang phơi sáng, nên phải nằm TRƯỚC phản ứng màu của phim (LUT).
         let halation = min(max((recipe?.halation ?? 0) * intensity + settings.glow, 0), 1.4)
         let bloom = min(max((recipe?.bloom ?? 0) * intensity + settings.glow * 0.35, 0), 0.7)
@@ -162,6 +176,13 @@ final class PhotoColorEngine: @unchecked Sendable {
             let graded = applyLUT(of: recipe, to: image)
             image = intensity >= 1 ? graded
                 : kernels.mix.apply(extent: extent, arguments: [image, graded, intensity]) ?? graded
+        }
+
+        if let recipe, intensity > 0, recipe.fog + recipe.leak + recipe.dust + recipe.vignette > 0 {
+            image = kernels.effects.apply(extent: extent, arguments: [
+                image, Double(extent.width), Double(extent.height), recipe.fog * intensity, recipe.leak * intensity,
+                recipe.dust * intensity, recipe.vignette * intensity
+            ]) ?? image
         }
 
         let grain = min(max((recipe?.grain ?? 0) * intensity + settings.grain, 0), 1)
@@ -198,6 +219,13 @@ final class PhotoColorEngine: @unchecked Sendable {
         let lut = recipe.makeLUT()
         lock.withLock { lutCache[recipe.id] = lut }
         return lut
+    }
+
+    private func addChromaticAberration(to image: CIImage, extent: CGRect, amount: Double) -> CIImage {
+        // Độ lệch lớn nhất ở góc ảnh là 0.25 * 0.03 * amount cạnh ảnh; ROI phải bao đủ phần lệch này.
+        let reach = max(extent.width, extent.height) * 0.008 * CGFloat(amount) + 2
+        return kernels.chroma.apply(extent: extent, roiCallback: { _, rect in rect.insetBy(dx: -reach, dy: -reach) },
+                                    arguments: [image.clampedToExtent(), Double(extent.width), Double(extent.height), amount]) ?? image
     }
 
     private func addGlow(to image: CIImage, extent: CGRect, longSide: CGFloat,

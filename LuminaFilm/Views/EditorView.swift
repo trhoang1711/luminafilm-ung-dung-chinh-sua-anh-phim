@@ -86,7 +86,7 @@ struct EditorView: View {
                 case .tune: tunePanel
                 }
             }
-            .frame(height: 228)
+            .frame(height: 276)
 
             panelSwitcher
         }
@@ -145,19 +145,28 @@ struct EditorView: View {
             .opacity(model.recipe == nil ? 0.3 : 1)
             .disabled(model.recipe == nil)
 
-            HStack(spacing: 0) {
-                ForEach(FilmGroup.allCases) { item in
-                    Button { group = item } label: {
-                        Text(item.rawValue)
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(.white.opacity(group == item ? 1 : 0.45))
-                            .frame(maxWidth: .infinity, minHeight: 32)
-                            .contentShape(Rectangle())
+            suggestionBar
+
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 0) {
+                        ForEach(FilmGroup.allCases) { item in
+                            Button { group = item } label: {
+                                Text(item.rawValue)
+                                    .font(.footnote.weight(.medium))
+                                    .foregroundStyle(.white.opacity(group == item ? 1 : 0.45))
+                                    .padding(.horizontal, 10)
+                                    .frame(minHeight: 36)
+                                    .contentShape(Rectangle())
+                            }
+                            .accessibilityAddTraits(group == item ? .isSelected : [])
+                            .id(item)
+                        }
                     }
-                    .accessibilityAddTraits(group == item ? .isSelected : [])
+                    .padding(.horizontal, 8)
                 }
+                .onChange(of: group) { _, new in withAnimation { proxy.scrollTo(new, anchor: .center) } }
             }
-            .padding(.horizontal, 12)
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 10) {
@@ -187,6 +196,35 @@ struct EditorView: View {
         }
         .sensoryFeedback(.impact(weight: .light), trigger: model.recipe?.id)
         .sensoryFeedback(.selection, trigger: group)
+    }
+
+    // MARK: Gợi ý AI
+
+    private var suggestionBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                Label(model.suggestion.map { "\($0.scene.title) • Gợi ý bởi AI" } ?? "Đang nhận diện bối cảnh…", systemImage: "sparkles")
+                    .font(.footnote)
+                    .foregroundStyle(.white.opacity(0.65))
+                ForEach(model.suggestion?.recipes ?? []) { recipe in
+                    let isSelected = model.recipe?.id == recipe.id
+                    Button {
+                        model.recipe = recipe
+                        group = recipe.group
+                    } label: {
+                        Text(recipe.name)
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(isSelected ? .black : .white)
+                            .padding(.horizontal, 14)
+                            .frame(height: 34)
+                            .background(.white.opacity(isSelected ? 1 : 0.12), in: Capsule())
+                    }
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+        .frame(height: 38)
     }
 
     // MARK: Tinh chỉnh
@@ -298,7 +336,7 @@ private struct TuneButton: View {
 }
 
 enum TuneParameter: String, CaseIterable, Identifiable {
-    case exposure, contrast, warmth, highlights, shadows, grain, glow
+    case exposure, contrast, warmth, highlights, shadows, grain, glow, clarity, chroma
     var id: String { rawValue }
 
     var title: String {
@@ -310,6 +348,8 @@ enum TuneParameter: String, CaseIterable, Identifiable {
         case .shadows: "Vùng tối"
         case .grain: "Hạt phim"
         case .glow: "Quầng sáng"
+        case .clarity: "Độ nổi khối"
+        case .chroma: "Quang sai"
         }
     }
 
@@ -322,6 +362,8 @@ enum TuneParameter: String, CaseIterable, Identifiable {
         case .shadows: "moon"
         case .grain: "circle.dotted"
         case .glow: "light.max"
+        case .clarity: "triangle.lefthalf.filled"
+        case .chroma: "camera.filters"
         }
     }
 
@@ -334,6 +376,8 @@ enum TuneParameter: String, CaseIterable, Identifiable {
         case .shadows: \.shadows
         case .grain: \.grain
         case .glow: \.glow
+        case .clarity: \.clarity
+        case .chroma: \.chroma
         }
     }
 

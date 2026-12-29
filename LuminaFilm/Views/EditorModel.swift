@@ -41,6 +41,7 @@ final class EditorModel {
     private(set) var isExporting = false
     private(set) var thumbnails: [String: CGImage] = [:]
     private(set) var customRecipes: [FilmRecipe] = []
+    private(set) var suggestion: SceneSuggestion?
     var notice: Notice?
 
     var recipe: FilmRecipe?
@@ -94,10 +95,21 @@ final class EditorModel {
             if let old = photo { try? FileManager.default.removeItem(at: old.fileURL) }
             photo = loaded
             thumbnails = [:]
+            suggestion = nil
             settings = EditSettings(intensity: settings.intensity) // giữ phim đang chọn, bỏ tinh chỉnh của ảnh cũ
             refreshThumbnails()
+            suggest(for: loaded)
         } catch {
             if loadToken == token { notice = Notice(text: error.localizedDescription, isError: true) }
+        }
+    }
+
+    private func suggest(for photo: LoadedPhoto) {
+        Task {
+            let result = await Task.detached(priority: .userInitiated) {
+                AISceneAnalyzer.analyze(photo.preview, context: PhotoColorEngine.shared.context)
+            }.value
+            if self.photo?.id == photo.id { suggestion = result }
         }
     }
 

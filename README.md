@@ -25,14 +25,29 @@ LUT phải là 3D, kích thước 2–64, dành cho ảnh sRGB/Rec.709 (không d
 
 ## Pipeline
 
-    Exposure → Tone → Halation/Bloom → LUT phim 33³ → Intensity → Grain → Date stamp
+    Exposure → Tone → Quang sai → Độ nổi khối → Halation/Bloom → LUT phim 33³ → Intensity → Sương/Lọt sáng/Bụi/Tối góc → Grain → Date stamp
 
-Công thức màu nằm trong `Engine/FilmRecipe.swift` (`FilmLook`): white balance → color matrix → tone curve
-→ HSL chọn lọc → split toning → bảo vệ da. Swift bake chuỗi này thành LUT 33³ một lần, sau đó GPU chỉ tra bảng.
-Thêm phim mới = thêm một `FilmRecipe` vào mảng `fujifilm`, `kodak` hoặc `trend`.
+Mỗi màu là một `FilmLook`: white balance → color matrix → tone curve → HSL chọn lọc → split toning → bảo vệ da.
+`Engine/FilmLookBaker.swift` bake chuỗi này thành LUT 33³ một lần, sau đó GPU chỉ tra bảng.
+
+## Thêm hoặc sửa màu
+
+Kho 58 màu dùng chung cho web và iOS, bản gốc là mảng `RECIPES` trong `web/index.html`. Sửa ở đó rồi chạy:
+
+    node tools/sync-recipes.js
+
+Lệnh này sinh lại phần dữ liệu của `Engine/FilmRecipe.swift`. Hoa đào, hoa mai và đốm sáng chỉ có trên web.
+
+## Gợi ý màu theo bối cảnh
+
+Chạy hoàn toàn trên máy, ảnh không gửi đi đâu.
+
+- iOS: `Engine/AISceneAnalyzer.swift`, dùng Vision (khuôn mặt, phân loại ảnh) và Core Image (độ sáng).
+- Web: MediaPipe trong `web/vendor/` (khoảng 15MB, tải một lần rồi lưu lại). Trong lúc tải hoặc khi không tải được, app gợi ý theo màu và độ sáng của ảnh.
+
+Hai bản dùng hai mô hình khác nhau nên đôi khi gợi ý khác nhau.
 
 ## Bản web
 
-`web/index.html` là một file duy nhất, không cần build: 40 công thức màu, WebGL2, chạy trên Safari iOS 16.4+ và Chrome.
-Muốn có link công khai riêng: bật GitHub Pages hoặc đưa file này lên bất kỳ host tĩnh nào.
-Thêm màu mới: thêm một mục vào mảng `RECIPES`.
+Thư mục `web/` không cần build: WebGL2, chạy trên Safari iOS 16.4+ và Chrome, dùng được khi mất mạng sau lần mở đầu.
+Mỗi lần push vào `main`, GitHub Pages tự cập nhật. Khi thay file trong `web/vendor/`, tăng số phiên bản `VENDOR` trong `web/sw.js`.

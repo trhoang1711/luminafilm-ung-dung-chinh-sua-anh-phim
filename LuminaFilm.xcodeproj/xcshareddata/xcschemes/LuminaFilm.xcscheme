@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "E45471A71F4756915F2581E6"
+               BlueprintIdentifier = "A5F571A34732908F018CAB65"
                BuildableName = "LuminaFilm.app"
                BlueprintName = "LuminaFilm"
                ReferencedContainer = "container:LuminaFilm.xcodeproj">
@@ -30,7 +30,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "E45471A71F4756915F2581E6"
+            BlueprintIdentifier = "A5F571A34732908F018CAB65"
             BuildableName = "LuminaFilm.app"
             BlueprintName = "LuminaFilm"
             ReferencedContainer = "container:LuminaFilm.xcodeproj">
@@ -53,7 +53,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "E45471A71F4756915F2581E6"
+            BlueprintIdentifier = "A5F571A34732908F018CAB65"
             BuildableName = "LuminaFilm.app"
             BlueprintName = "LuminaFilm"
             ReferencedContainer = "container:LuminaFilm.xcodeproj">
@@ -70,7 +70,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "E45471A71F4756915F2581E6"
+            BlueprintIdentifier = "A5F571A34732908F018CAB65"
             BuildableName = "LuminaFilm.app"
             BlueprintName = "LuminaFilm"
             ReferencedContainer = "container:LuminaFilm.xcodeproj">
