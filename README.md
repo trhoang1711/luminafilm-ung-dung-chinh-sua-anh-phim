@@ -43,9 +43,15 @@ Lệnh này sinh lại phần dữ liệu của `Engine/FilmRecipe.swift`. Hoa �
 Chạy hoàn toàn trên máy, ảnh không gửi đi đâu.
 
 - iOS: `Engine/AISceneAnalyzer.swift`, dùng Vision (khuôn mặt, phân loại ảnh) và Core Image (độ sáng).
-- Web: MediaPipe trong `web/vendor/` (khoảng 15MB, tải một lần rồi lưu lại). Trong lúc tải hoặc khi không tải được, app gợi ý theo màu và độ sáng của ảnh.
+- Web: MediaPipe trong `web/vendor/` (khoảng 25MB gồm cả AI làm nét, tải một lần rồi lưu lại). Trong lúc tải hoặc khi không tải được, app gợi ý theo màu và độ sáng của ảnh.
 
 Hai bản dùng hai mô hình khác nhau nên đôi khi gợi ý khác nhau.
+
+## Làm nét và chỉnh sáng (chỉ bản web)
+
+- **Làm nét AI:** app đo độ mờ khi mở ảnh. Ảnh mờ được thu nhỏ về đúng lượng chi tiết thật rồi Real-ESRGAN dựng lại từng ô trên GPU. Khuôn mặt được trộn lại 35% ảnh gốc. Ảnh rung tay mạnh không cứu được.
+- **Chỉnh sáng:** đo độ sáng, cháy sáng, bết tối và ám màu rồi đặt các thanh Tinh chỉnh.
+- **Xếp hạng màu:** thử các màu hợp bối cảnh lên chính ảnh đang mở, NIMA chấm điểm rồi chọn 3. `TASTE_BIAS` trừ đi thiên vị sẵn của mạng, mới đo trên 7 ảnh.
 
 ## Bản web
 
