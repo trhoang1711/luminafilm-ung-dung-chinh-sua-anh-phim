@@ -2,6 +2,7 @@ name: Build iOS
 
 on:
   push:
+    paths: ['LuminaFilm/**', 'LuminaFilm.xcodeproj/**', '.github/workflows/build.yml']
   workflow_dispatch:
 
 permissions:
