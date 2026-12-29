@@ -1,7 +1,7 @@
 // Chạy được khi mất mạng. Trang: ưu tiên bản mới trên mạng. vendor/ (AI ~15MB): tải một lần rồi dùng lại.
 // Khi thay file trong vendor/, tăng số ở VENDOR.
 const PAGE = "lumina-page", VENDOR = "lumina-vendor-1";
-const FILES = ["./", "manifest.webmanifest", "apple-touch-icon.png", "icon-512.png"];
+const FILES = ["./", "ai.js", "manifest.webmanifest", "apple-touch-icon.png", "icon-512.png"];
 
 self.addEventListener("install", e => e.waitUntil(caches.open(PAGE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys()

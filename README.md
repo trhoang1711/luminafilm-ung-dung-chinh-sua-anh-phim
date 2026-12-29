@@ -43,7 +43,7 @@ Lệnh này sinh lại phần dữ liệu của `Engine/FilmRecipe.swift`. Hoa �
 Chạy hoàn toàn trên máy, ảnh không gửi đi đâu.
 
 - iOS: `Engine/AISceneAnalyzer.swift`, dùng Vision (khuôn mặt, phân loại ảnh) và Core Image (độ sáng).
-- Web: MediaPipe trong `web/vendor/` (khoảng 25MB gồm cả AI làm nét, tải một lần rồi lưu lại). Trong lúc tải hoặc khi không tải được, app gợi ý theo màu và độ sáng của ảnh.
+- Web: AI chạy trong luồng riêng `web/ai.js` rồi tắt để trả bộ nhớ, dùng MediaPipe trong `web/vendor/` (khoảng 25MB gồm cả AI làm nét, tải một lần rồi lưu lại). Trong lúc tải hoặc khi không tải được, app gợi ý theo màu và độ sáng của ảnh.
 
 Hai bản dùng hai mô hình khác nhau nên đôi khi gợi ý khác nhau.
 
