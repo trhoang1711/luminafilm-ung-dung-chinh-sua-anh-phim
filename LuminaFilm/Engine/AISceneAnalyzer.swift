@@ -19,12 +19,12 @@ enum PhotoScene: String, CaseIterable {
 
     func recipeIDs(isAutumn: Bool) -> [String] {
         switch self {
-        case .portrait: ["kodak.portra-400", "fuji.pro-400h", "trend.airy-korean"]
-        case .night: ["kodak.cinestill-800t", "80s.miami-1984", "trend.moody-tokyo"]
-        case .food: ["trend.fresh-food", "trend.cafe-moody", "kodak.gold-200"]
-        case .landscape: ["kodak.ektar-100", "fuji.classic-chrome", isAutumn ? "season.autumn" : "season.summer"]
-        case .street: ["trend.ricoh-positive", "legend.leica", "legend.hp5"]
-        case .everyday: ["fuji.classic-cuban", "vintage.indochine", "80s.summer"]
+        case .portrait: ["gu.trong-treo", "kodak.portra-400", "gu.bien-teal"]
+        case .night: ["gu.ga-tau", "kodak.cinestill-800t", "gu.den-vang"]
+        case .food: ["gu.nguoc-sang", "trend.fresh-food", "trend.cafe-moody"]
+        case .landscape: ["gu.trong-treo", "kodak.ektar-100", isAutumn ? "season.autumn" : "gu.nang-chieu"]
+        case .street: ["gu.cam-teal", "trend.ricoh-positive", "gu.kem-be"]
+        case .everyday: ["gu.nguoc-sang", "fuji.classic-cuban", "gu.may-cu"]
         }
     }
 }

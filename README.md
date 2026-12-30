@@ -32,7 +32,7 @@ Mỗi màu là một `FilmLook`: white balance → color matrix → tone curve �
 
 ## Thêm hoặc sửa màu
 
-Kho 58 màu dùng chung cho web và iOS, bản gốc là mảng `RECIPES` trong `web/index.html`. Sửa ở đó rồi chạy:
+Kho 70 màu dùng chung cho web và iOS, bản gốc là mảng `RECIPES` trong `web/index.html`. Sửa ở đó rồi chạy:
 
     node tools/sync-recipes.js
 
@@ -56,5 +56,5 @@ Hai bản dùng hai mô hình khác nhau nên đôi khi gợi ý khác nhau.
 ## Bản web
 
 Thư mục `web/` không cần build: WebGL2, chạy trên Safari iOS 16.4+ và Chrome, dùng được khi mất mạng sau lần mở đầu.
-Riêng bản web có thêm cắt/xoay/làm thẳng, hoàn tác, màu yêu thích và công thức riêng. Yêu thích và công thức lưu trong trình duyệt của từng máy (`localStorage`).
+Riêng bản web có thêm cắt/xoay/làm thẳng, hoàn tác, màu yêu thích và công thức riêng. 12 màu có mã `gu.` được ghim sẵn vào Yêu thích và ưu tiên trong gợi ý; bỏ tim thì không tự quay lại. Yêu thích và công thức lưu trong trình duyệt của từng máy (`localStorage`).
 Mỗi lần push vào `main`, GitHub Pages tự cập nhật. Khi thay file trong `web/vendor/`, tăng số phiên bản `VENDOR` trong `web/sw.js`.

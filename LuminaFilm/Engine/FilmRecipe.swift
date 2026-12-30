@@ -507,6 +507,123 @@ extension FilmRecipe {
             highlightTint: (0.004, 0.017),
             skinProtection: 0.5)), grain: 0.12, bloom: 0.06),
 
+        FilmRecipe(id: "gu.den-vang", name: "Đèn Vàng Ấm", group: .trend, source: .procedural(FilmLook(
+            whiteBalance: RGB(1.08, 1, 0.8),
+            exposure: 0.06,
+            matrix: [[0.96, 0.04, 0], [0.04, 0.94, 0.02], [0, 0.08, 0.92]],
+            master: ToneCurve([(0, 0.03), (0.12, 0.115), (0.3, 0.295), (0.5, 0.52), (0.75, 0.775), (1, 0.965)]),
+            bands: [.red: BandShift(hue: 2, sat: 1.12, lum: 0.98), .orange: BandShift(hue: 4, sat: 1.08), .yellow: BandShift(hue: -8, sat: 1.05), .green: BandShift(hue: -16, sat: 0.65, lum: 0.92), .aqua: BandShift(hue: -20, sat: 0.6, lum: 0.95), .blue: BandShift(hue: -20, sat: 0.5, lum: 0.92), .purple: BandShift(sat: 0.6)],
+            shadowTint: (-0.002, 0.016),
+            highlightTint: (0.01, 0.03),
+            skinProtection: 0.35)), grain: 0.14, halation: 0.3, bloom: 0.25),
+
+        FilmRecipe(id: "gu.ga-tau", name: "Ga Tàu Điện", group: .trend, source: .procedural(FilmLook(
+            matrix: [[0.95, 0.05, 0], [0.02, 0.96, 0.02], [0, 0.07, 0.93]],
+            master: ToneCurve([(0, 0.015), (0.12, 0.08), (0.3, 0.25), (0.5, 0.505), (0.75, 0.81), (1, 0.99)]),
+            bands: [.red: BandShift(hue: 2, sat: 0.95, lum: 0.95), .orange: BandShift(hue: 4, sat: 0.95), .yellow: BandShift(hue: 4, sat: 0.85, lum: 0.98), .green: BandShift(hue: 12, sat: 0.85, lum: 0.9), .aqua: BandShift(hue: 4, sat: 1.15), .blue: BandShift(hue: -28, sat: 0.95, lum: 0.96), .purple: BandShift(hue: -20, sat: 0.6)],
+            saturation: 0.95,
+            shadowTint: (-0.03, 0.006),
+            highlightTint: (-0.008, -0.002),
+            skinProtection: 0.6)), grain: 0.2, halation: 0.12, bloom: 0.1),
+
+        FilmRecipe(id: "gu.xe-dien", name: "Xe Điện Phố Đêm", group: .trend, source: .procedural(FilmLook(
+            exposure: 0.08,
+            matrix: [[0.98, 0.02, 0], [0.03, 0.95, 0.02], [0, 0.06, 0.94]],
+            master: ToneCurve([(0, 0.03), (0.12, 0.11), (0.3, 0.29), (0.5, 0.515), (0.75, 0.785), (1, 0.97)]),
+            bands: [.red: BandShift(hue: 1, sat: 1.08, lum: 0.92), .orange: BandShift(hue: 3, sat: 1.05, lum: 1.01), .yellow: BandShift(hue: -6), .green: BandShift(hue: 24, sat: 0.75, lum: 0.9), .aqua: BandShift(sat: 1.1, lum: 0.97), .blue: BandShift(hue: -32, sat: 0.9, lum: 0.95), .purple: BandShift(hue: -30, sat: 0.6)],
+            shadowTint: (-0.034, -0.012),
+            highlightTint: (0.006, 0.02),
+            skinProtection: 0.65)), grain: 0.18, halation: 0.35, bloom: 0.2),
+
+        FilmRecipe(id: "gu.kem-be", name: "Kem Be Tối Giản", group: .trend, source: .procedural(FilmLook(
+            whiteBalance: RGB(1.03, 1, 0.93),
+            exposure: 0.15,
+            matrix: [[0.93, 0.06, 0.01], [0.05, 0.92, 0.03], [0.02, 0.1, 0.88]],
+            master: ToneCurve([(0, 0.06), (0.12, 0.165), (0.3, 0.35), (0.5, 0.55), (0.75, 0.775), (1, 0.95)]),
+            bands: [.red: BandShift(hue: 6, sat: 0.7, lum: 1.01), .orange: BandShift(hue: 6, sat: 0.82, lum: 1.01), .yellow: BandShift(hue: -18, sat: 0.62, lum: 1.01), .green: BandShift(hue: -34, sat: 0.36), .aqua: BandShift(sat: 0.3), .blue: BandShift(sat: 0.3), .purple: BandShift(sat: 0.35), .magenta: BandShift(sat: 0.5)],
+            saturation: 0.92,
+            shadowTint: (0.005, 0.014),
+            highlightTint: (0.004, 0.02),
+            skinProtection: 0.4)), grain: 0.08, bloom: 0.1),
+
+        FilmRecipe(id: "gu.trong-treo", name: "Trong Trẻo Xanh Ngọc", group: .trend, source: .procedural(FilmLook(
+            whiteBalance: RGB(0.99, 1, 1.02),
+            exposure: 0.16,
+            master: ToneCurve([(0, 0.01), (0.12, 0.115), (0.3, 0.305), (0.5, 0.535), (0.75, 0.8), (1, 0.995)]),
+            bands: [.red: BandShift(hue: 6, sat: 1.06, lum: 0.96), .orange: BandShift(hue: 2, sat: 1.04), .yellow: BandShift(hue: 6, sat: 0.92), .green: BandShift(hue: 8, sat: 0.88, lum: 0.95), .aqua: BandShift(sat: 1.1, lum: 1.01), .blue: BandShift(hue: -20, sat: 1.02, lum: 1.03), .purple: BandShift(hue: -14, sat: 0.8)],
+            shadowTint: (-0.013, -0.008),
+            highlightTint: (-0.005, -0.004),
+            skinProtection: 0.6)), grain: 0.04, bloom: 0.08),
+
+        FilmRecipe(id: "gu.tram-thep", name: "Trầm Xanh Thép", group: .trend, source: .procedural(FilmLook(
+            exposure: -0.22,
+            matrix: [[0.95, 0.04, 0.01], [0.04, 0.92, 0.04], [0.02, 0.06, 0.92]],
+            master: ToneCurve([(0, 0.03), (0.12, 0.085), (0.3, 0.235), (0.5, 0.455), (0.75, 0.74), (1, 0.95)]),
+            bands: [.red: BandShift(hue: -10, sat: 0.92, lum: 0.84), .orange: BandShift(hue: -3, sat: 0.86), .yellow: BandShift(hue: -16, sat: 0.5, lum: 0.95), .green: BandShift(hue: 10, sat: 0.25, lum: 0.88), .aqua: BandShift(hue: 15, sat: 0.5, lum: 0.92), .blue: BandShift(hue: -4, sat: 0.55, lum: 0.9), .purple: BandShift(sat: 0.55, lum: 0.95), .magenta: BandShift(hue: 10, sat: 0.8, lum: 0.9)],
+            saturation: 0.9,
+            shadowTint: (-0.006, -0.014),
+            highlightTint: (0.009, 0.018),
+            skinProtection: 0.5)), grain: 0.18, bloom: 0.06, vignette: 0.2),
+
+        FilmRecipe(id: "gu.nang-chieu", name: "Nắng Chiều Rực", group: .trend, source: .procedural(FilmLook(
+            whiteBalance: RGB(1.04, 1, 0.94),
+            matrix: [[1.06, -0.05, -0.01], [-0.02, 1.05, -0.03], [-0.01, -0.03, 1.04]],
+            master: ToneCurve([(0, 0.005), (0.12, 0.09), (0.3, 0.28), (0.5, 0.52), (0.75, 0.815), (1, 0.99)]),
+            bands: [.red: BandShift(hue: 2, sat: 1.08, lum: 0.9), .orange: BandShift(hue: 2, sat: 1.04, lum: 0.99), .yellow: BandShift(hue: 6, sat: 1.2, lum: 1.03), .green: BandShift(hue: -18, sat: 1.2, lum: 1.03), .aqua: BandShift(hue: -6, sat: 0.9), .blue: BandShift(hue: -6, sat: 0.85, lum: 0.98)],
+            shadowTint: (0.012, 0.01),
+            highlightTint: (0.002, 0.012),
+            skinProtection: 0.6)), grain: 0.06, halation: 0.08, bloom: 0.08),
+
+        FilmRecipe(id: "gu.may-cu", name: "Máy Ảnh Số Cũ", group: .trend, source: .procedural(FilmLook(
+            exposure: 0.18,
+            matrix: [[0.96, 0.04, 0], [0.03, 0.94, 0.03], [0.01, 0.07, 0.92]],
+            master: ToneCurve([(0, 0.05), (0.12, 0.135), (0.3, 0.305), (0.5, 0.53), (0.72, 0.83), (0.88, 0.985), (1, 1)]),
+            bands: [.red: BandShift(hue: -4, sat: 0.85), .orange: BandShift(hue: -6, sat: 0.82, lum: 1.01), .yellow: BandShift(hue: 2, sat: 0.66), .green: BandShift(hue: -10, sat: 0.55, lum: 0.96), .aqua: BandShift(sat: 0.55), .blue: BandShift(sat: 0.55), .purple: BandShift(sat: 0.65)],
+            saturation: 0.9,
+            shadowTint: (-0.007, 0.016),
+            highlightTint: (0.006, 0.004),
+            skinProtection: 0.4)), grain: 0.26, halation: 0.1, bloom: 0.4, fog: 0.12, leak: 0.18),
+
+        FilmRecipe(id: "gu.toi-oliu", name: "Tối Nâu Ô Liu", group: .trend, source: .procedural(FilmLook(
+            whiteBalance: RGB(1.03, 1, 0.92),
+            exposure: -0.12,
+            matrix: [[0.96, 0.04, 0], [0.04, 0.93, 0.03], [0.01, 0.08, 0.91]],
+            master: ToneCurve([(0, 0), (0.12, 0.035), (0.3, 0.2), (0.5, 0.475), (0.75, 0.81), (1, 0.995)]),
+            bands: [.red: BandShift(hue: 8, sat: 0.88, lum: 0.94), .orange: BandShift(hue: 6, sat: 0.86), .yellow: BandShift(hue: -10, sat: 0.62, lum: 0.96), .green: BandShift(hue: -22, sat: 0.42, lum: 0.88), .aqua: BandShift(hue: -20, sat: 0.35, lum: 0.95), .blue: BandShift(hue: -10, sat: 0.35, lum: 0.9), .purple: BandShift(sat: 0.4)],
+            saturation: 0.94,
+            shadowTint: (0, 0.012),
+            highlightTint: (0.004, 0.022),
+            skinProtection: 0.4)), grain: 0.12, clarity: 0.15, vignette: 0.25),
+
+        FilmRecipe(id: "gu.cam-teal", name: "Cam Teal Rực", group: .trend, source: .procedural(FilmLook(
+            exposure: -0.06,
+            matrix: [[1.06, -0.05, -0.01], [-0.02, 1.04, -0.02], [-0.02, -0.02, 1.04]],
+            master: ToneCurve([(0, 0.01), (0.12, 0.075), (0.3, 0.255), (0.5, 0.49), (0.75, 0.77), (1, 0.97)]),
+            bands: [.red: BandShift(hue: 3, sat: 1.18), .orange: BandShift(hue: -2, sat: 1.12), .yellow: BandShift(hue: -8, lum: 0.98), .green: BandShift(hue: 18, sat: 0.7, lum: 0.88), .aqua: BandShift(hue: 6, sat: 1.12, lum: 0.9), .blue: BandShift(hue: -34, lum: 0.86), .purple: BandShift(hue: -10, sat: 0.8, lum: 0.9)],
+            shadowTint: (-0.014, -0.006),
+            highlightTint: (0.004, 0.014),
+            skinProtection: 0.6)), grain: 0.1, halation: 0.05, bloom: 0.05),
+
+        FilmRecipe(id: "gu.bien-teal", name: "Biển Chiều Teal", group: .trend, source: .procedural(FilmLook(
+            whiteBalance: RGB(1.01, 1, 0.95),
+            matrix: [[0.96, 0.04, 0], [0.02, 0.95, 0.03], [0, 0.1, 0.9]],
+            master: ToneCurve([(0, 0.03), (0.12, 0.105), (0.3, 0.285), (0.5, 0.505), (0.75, 0.755), (1, 0.93)]),
+            bands: [.red: BandShift(hue: 4, sat: 0.98, lum: 0.98), .orange: BandShift(hue: 4, sat: 1.04), .yellow: BandShift(hue: -12, sat: 0.85), .green: BandShift(hue: 26, sat: 0.6, lum: 0.92), .aqua: BandShift(hue: 2, sat: 0.92, lum: 0.95), .blue: BandShift(hue: -36, sat: 0.72, lum: 0.93), .purple: BandShift(hue: -40, sat: 0.45), .magenta: BandShift(sat: 0.75)],
+            saturation: 0.96,
+            shadowTint: (-0.024, -0.008),
+            highlightTint: (0.003, 0.014),
+            skinProtection: 0.65)), grain: 0.1, halation: 0.05, bloom: 0.12),
+
+        FilmRecipe(id: "gu.nguoc-sang", name: "Nắng Vàng Ngược Sáng", group: .trend, source: .procedural(FilmLook(
+            whiteBalance: RGB(1.02, 1, 0.95),
+            exposure: 0.05,
+            matrix: [[0.98, 0.02, 0], [0.03, 0.95, 0.02], [0, 0.07, 0.93]],
+            master: ToneCurve([(0, 0.045), (0.12, 0.125), (0.3, 0.295), (0.5, 0.51), (0.75, 0.78), (1, 0.965)]),
+            bands: [.red: BandShift(hue: 3, sat: 1.04, lum: 0.98), .orange: BandShift(hue: 6, sat: 1.1, lum: 1.01), .yellow: BandShift(hue: -6, sat: 0.98), .green: BandShift(hue: -26, sat: 0.8, lum: 0.92), .aqua: BandShift(sat: 0.95, lum: 0.95), .blue: BandShift(hue: -22, sat: 0.85, lum: 0.96), .purple: BandShift(sat: 0.6)],
+            shadowTint: (-0.008, 0.024),
+            highlightTint: (0.001, 0.01),
+            skinProtection: 0.45)), grain: 0.08, halation: 0.2, bloom: 0.28),
+
         FilmRecipe(id: "trend.cafe-moody", name: "Cafe Moody", group: .trend, source: .procedural(FilmLook(
             whiteBalance: RGB(1.06, 1, 0.89),
             exposure: -0.14,
