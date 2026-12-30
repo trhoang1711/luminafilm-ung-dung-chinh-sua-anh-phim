@@ -43,7 +43,7 @@ Lệnh này sinh lại phần dữ liệu của `Engine/FilmRecipe.swift`. Hoa �
 Chạy hoàn toàn trên máy, ảnh không gửi đi đâu.
 
 - iOS: `Engine/AISceneAnalyzer.swift`, dùng Vision (khuôn mặt, phân loại ảnh) và Core Image (độ sáng).
-- Web: AI chạy trong luồng riêng `web/ai.js` rồi tắt để trả bộ nhớ, dùng MediaPipe trong `web/vendor/` (khoảng 25MB gồm cả AI làm nét, tải một lần rồi lưu lại). Trong lúc tải hoặc khi không tải được, app gợi ý theo màu và độ sáng của ảnh.
+- Web: AI chạy trong luồng riêng `web/ai.js` rồi tắt để trả bộ nhớ, dùng MediaPipe trong `web/vendor/` (khoảng 41MB gồm cả AI làm nét và tách người, phần nào dùng tới mới tải, tải một lần rồi lưu lại). Trong lúc tải hoặc khi không tải được, app gợi ý theo màu và độ sáng của ảnh.
 
 Hai bản dùng hai mô hình khác nhau nên đôi khi gợi ý khác nhau.
 
@@ -52,6 +52,13 @@ Hai bản dùng hai mô hình khác nhau nên đôi khi gợi ý khác nhau.
 - **Làm nét AI:** app đo độ mờ của đường nét (ưu tiên vùng mặt, đã trừ nhiễu) và độ nhiễu của ảnh đêm khi mở ảnh. Ảnh mờ được thu nhỏ về đúng lượng chi tiết thật rồi Real-ESRGAN dựng lại từng ô trên GPU. Khuôn mặt được trộn lại 35% ảnh gốc. Ảnh rung tay mạnh không cứu được.
 - **Chỉnh sáng:** đo độ sáng, cháy sáng, bết tối và ám màu rồi đặt các thanh Tinh chỉnh.
 - **Xếp hạng màu:** thử các màu hợp bối cảnh lên chính ảnh đang mở, NIMA chấm điểm rồi chọn 3. `TASTE_BIAS` trừ đi thiên vị sẵn của mạng, mới đo trên 7 ảnh.
+
+## Chân dung, trang trí, khớp màu (chỉ bản web)
+
+- **Tách người:** MediaPipe chạy hai lượt trong `web/ai.js`, viền được nắn theo ảnh thật. Xoá phông, mịn da, sáng/màu riêng cho người và nền dùng chung mặt nạ này. Mịn da không đổi hình dáng khuôn mặt.
+- **Xoá vật thừa:** PatchMatch nhiều tầng, tự viết, không dùng mô hình AI. Kết quả là miếng vá đè lên ảnh nên hoàn tác được. Hợp với vật nhỏ trên nền đều; vật lớn che người hoặc chữ thì khó sạch.
+- **Khớp màu:** đo phân bố sáng và hướng màu của ảnh mẫu trong Oklab (`matchLook`), lưu 12 màu gần nhất trong nhóm LUT của tôi.
+- **Trang trí:** chữ, icon, đóng dấu tên hoặc logo. Phông trong `web/fonts/` theo giấy phép OFL.
 
 ## Bản web
 

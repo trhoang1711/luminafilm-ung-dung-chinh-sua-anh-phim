@@ -49,7 +49,8 @@ h1 { font-size: 17px; font-weight: 600; margin: 0 auto 0 0; }
 .slider output { margin-left: auto; min-width: 44px; text-align: right; }
 .mini { min-height: 36px; padding: 0 10px; font-size: 14px; color: #fff; }
 .mini[aria-pressed=true] svg { fill: #fff; }
-input[type=text] { font: inherit; width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid #5a5a5a; border-radius: 12px; background: #111; color: #fff; -webkit-user-select: text; user-select: text; }
+input[type=text], textarea { font: inherit; width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid #5a5a5a; border-radius: 12px; background: #111; color: #fff; -webkit-user-select: text; user-select: text; }
+textarea { padding: 12px 14px; resize: none; }
 input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 40px; margin: 0; background: none; touch-action: pan-y; }
 input[type=range]::-webkit-slider-runnable-track { height: 2px; background: #5a5a5a; }
 input[type=range]::-moz-range-track { height: 2px; background: #5a5a5a; }
@@ -77,18 +78,38 @@ input[type=range]:disabled { opacity: .3; }
 .chips [aria-pressed=true] { background: #fff; color: #000; }
 .chips b { font-weight: 600; font-variant-numeric: tabular-nums; }
 nav { display: flex; border-top: 1px solid var(--line); }
-nav button { flex: 1; color: var(--dim); font-size: 15px; min-height: 48px; }
+nav button { flex: 1 1 auto; padding: 0 4px; color: var(--dim); font-size: 14px; min-height: 48px; }
 
 #sheet { position: fixed; inset: 0; background: #000; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); gap: 12px; text-align: center; }
 #sheet p { margin: 0; } #sheet small { color: var(--dim); font-size: 14px; }
 #sheet img { max-width: 100%; max-height: 100%; margin: auto; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
 #sheet footer { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-#naming { position: fixed; inset: 0; background: #000c; display: grid; place-items: start center; padding: calc(90px + env(safe-area-inset-top)) 16px 0; }
-#naming form { width: 100%; max-width: 380px; background: #1a1a1a; border-radius: 16px; padding: 18px; display: grid; gap: 12px; }
-#naming p { margin: 0; } #naming small { color: var(--dim); font-size: 14px; }
-#naming footer { display: flex; justify-content: flex-end; gap: 6px; }
+.modal { position: fixed; inset: 0; background: #000c; display: grid; place-items: start center; padding: calc(90px + env(safe-area-inset-top)) 16px 0; }
+.modal form { width: 100%; max-width: 380px; background: #1a1a1a; border-radius: 16px; padding: 18px; display: grid; gap: 12px; }
+.modal p { margin: 0; } .modal small { color: var(--dim); font-size: 14px; }
+.modal footer { display: flex; justify-content: flex-end; gap: 6px; }
 #toast button { min-height: 32px; margin: -6px -8px -6px 6px; font-weight: 600; text-decoration: underline; }
 #toast { position: fixed; top: calc(60px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); background: #fff; color: #000; border-radius: 18px; padding: 10px 16px; font-size: 15px; }
+
+#pins { position: absolute; inset: 0; pointer-events: none; }
+.pin { position: absolute; width: 44px; height: 44px; min-height: 0; padding: 0; transform: translate(-50%, -50%); pointer-events: auto; touch-action: none; font-size: 15px; font-weight: 600; }
+.pin:not(.wide)::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; border: 1.5px solid #fff; background: #0007; z-index: -1; }
+.pin:not(.wide) { isolation: isolate; } .pin:not(.wide)[aria-pressed=true] { color: #000; } .pin:not(.wide)[aria-pressed=true]::before { background: #fff; }
+.pin.wide[aria-pressed=true] { outline: 1.5px dashed #fff; outline-offset: 2px; }
+#brush { position: absolute; left: 0; top: 0; transform-origin: 0 0; opacity: .5; pointer-events: none; }
+.chips p { margin: 0; align-self: center; font-size: 14px; color: var(--dim); }
+.chips .emoji { font-size: 24px; padding: 0 8px; background: none; }
+.ink { width: 16px; height: 16px; border-radius: 50%; border: 1px solid #888; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 700; src: url(fonts/be-vietnam-pro-latin.woff2); unicode-range: U+0-FF,U+131,U+152-153,U+2000-206F,U+20AC,U+2122; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 700; src: url(fonts/be-vietnam-pro-vietnamese.woff2); unicode-range: U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+308-309,U+323,U+1EA0-1EF9,U+20AB; }
+@font-face { font-family: "Playfair Display"; font-weight: 700; src: url(fonts/playfair-display-latin.woff2); unicode-range: U+0-FF,U+131,U+152-153,U+2000-206F,U+20AC,U+2122; }
+@font-face { font-family: "Playfair Display"; font-weight: 700; src: url(fonts/playfair-display-vietnamese.woff2); unicode-range: U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+308-309,U+323,U+1EA0-1EF9,U+20AB; }
+@font-face { font-family: "Dancing Script"; font-weight: 700; src: url(fonts/dancing-script-latin.woff2); unicode-range: U+0-FF,U+131,U+152-153,U+2000-206F,U+20AC,U+2122; }
+@font-face { font-family: "Dancing Script"; font-weight: 700; src: url(fonts/dancing-script-vietnamese.woff2); unicode-range: U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+308-309,U+323,U+1EA0-1EF9,U+20AB; }
+@font-face { font-family: "Pacifico"; font-weight: 400; src: url(fonts/pacifico-latin.woff2); unicode-range: U+0-FF,U+131,U+152-153,U+2000-206F,U+20AC,U+2122; }
+@font-face { font-family: "Pacifico"; font-weight: 400; src: url(fonts/pacifico-vietnamese.woff2); unicode-range: U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+308-309,U+323,U+1EA0-1EF9,U+20AB; }
+@font-face { font-family: "Lobster"; font-weight: 400; src: url(fonts/lobster-latin.woff2); unicode-range: U+0-FF,U+131,U+152-153,U+2000-206F,U+20AC,U+2122; }
+@font-face { font-family: "Lobster"; font-weight: 400; src: url(fonts/lobster-vietnamese.woff2); unicode-range: U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+308-309,U+323,U+1EA0-1EF9,U+20AB; }
 
 @media (max-width: 374px) { h1 { visibility: hidden; width: 0; } }
 @media (min-width: 860px) {
@@ -116,6 +137,8 @@ nav button { flex: 1; color: var(--dim); font-size: 15px; min-height: 48px; }
   </header>
   <main id="stage" aria-label="Ảnh đang chỉnh. Nhấn giữ để xem ảnh gốc.">
     <canvas id="view"></canvas>
+    <canvas id="brush" hidden></canvas>
+    <div id="pins"></div>
     <div id="crop" hidden></div>
     <div class="tag" id="tag"></div>
     <div id="job" hidden><span></span><button id="job-stop">Dừng</button></div>
@@ -140,7 +163,7 @@ nav button { flex: 1; color: var(--dim); font-size: 15px; min-height: 48px; }
   <img id="result" alt="Ảnh đã lên màu">
   <footer><button class="solid" id="share" hidden>Chia sẻ</button><button class="solid" id="download" hidden>Tải xuống</button><button id="close">Quay lại chỉnh</button></footer>
 </div>
-<div id="naming" hidden role="dialog" aria-label="Lưu công thức">
+<div id="naming" class="modal" hidden role="dialog" aria-label="Lưu công thức">
   <form id="naming-form">
     <label for="recipe-name">Tên công thức</label>
     <input type="text" id="recipe-name" maxlength="40" autocomplete="off" enterkeyhint="done">
@@ -148,6 +171,15 @@ nav button { flex: 1; color: var(--dim); font-size: 15px; min-height: 48px; }
     <footer><button type="button" id="naming-cancel">Huỷ</button><button class="solid">Lưu công thức</button></footer>
   </form>
 </div>
+<div id="texting" class="modal" hidden role="dialog" aria-label="Nhập chữ">
+  <form id="texting-form">
+    <label for="words" id="words-title"></label>
+    <textarea id="words" rows="2" maxlength="120" autocomplete="off"></textarea>
+    <footer><button type="button" id="texting-cancel">Huỷ</button><button class="solid">Xong</button></footer>
+  </form>
+</div>
+<input class="vh" id="match-file" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+<input class="vh" id="logo-file" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
 <div id="toast" role="status" hidden></div>
 <input class="vh" id="lut-file" type="file" tabindex="-1" aria-hidden="true">
 
@@ -412,8 +444,33 @@ function compile(k) {
     return gamut(clamp(L), A, B);
   };
 }
+// ===== Khớp màu theo ảnh mẫu =====
+// Đo phân bố sáng tối và hướng màu của hai ảnh trong Oklab, rồi tạo công thức đưa ảnh này về gần ảnh kia. Lấy một phần để ảnh khác nội dung không bị quá tay.
+const ZONES = [0.12, 0.3, 0.5, 0.7, 0.9];
+function measureTone(d) { // d: pixel sRGB 0...255
+  const all = []; for (let i = 0; i < d.length; i += 4) all.push(toLab(toLin(d[i] / 255), toLin(d[i + 1] / 255), toLin(d[i + 2] / 255)));
+  const L = all.map(v => v[0]).sort((a, b) => a - b), mid = a => a.length ? a.sort((x, y) => x - y)[a.length >> 1] : null, near = z => all.filter(v => Math.abs(v[0] - z) < 0.13);
+  const ab = ZONES.map(z => { const n = near(z).sort((p, q) => Math.hypot(p[1], p[2]) - Math.hypot(q[1], q[2])), k = n.slice(0, Math.ceil(n.length * 0.7)); return { n: n.length / all.length, a: mid(k.map(v => v[1])) || 0, b: mid(k.map(v => v[2])) || 0 }; }); // bỏ 30% điểm rực nhất: đó là vật, không phải tông
+  const cut = [0.01, 0.05, 0.15, 0.3, 0.5, 0.7, 0.85, 0.95, 0.99].map(q => L[Math.floor((L.length - 1) * q)]);
+  return { cut, ab, chroma: all.reduce((s, v) => s + Math.hypot(v[1], v[2]), 0) / all.length };
+}
+function matchLook(from, to) {
+  const near = v => Math.round(v * 1e4) / 1e4, pts = [];
+  from.cut.forEach((x, i) => { const y = clamp(x + clamp((to.cut[i] - x) * 0.6, -0.16, 0.16), 0.01, 0.995), last = pts.at(-1); if (!last) return pts.push([x, y]); if (x - last[0] < 0.035) return; pts.push([x, clamp(y, last[1] + (x - last[0]) * 0.45, last[1] + (x - last[0]) * 1.9)]); });
+  const [fx, fy] = pts[0], [lx, ly] = pts.at(-1);
+  const L = [...(fx > 0.02 ? [[0, clamp(fy - fx, 0, 0.09)]] : []), ...pts, ...(lx < 0.98 ? [[1, clamp(ly + (1 - lx) * 0.9, ly + 0.002, 1)]] : [])];
+  const ab = from.ab.map((f, i) => { const t = to.ab[i], w = 0.75 * smooth(0, 0.03, t.n) * smooth(0, 0.02, f.n), a = (t.a - f.a) * w, b = (t.b - f.b) * w, k = Math.min(1, 0.055 / Math.max(Math.hypot(a, b), 1e-6)); return [near(a * k), near(b * k)]; });
+  return { match: { L: L.map(q => q.map(near)), ab, c: near(clamp((to.chroma / Math.max(from.chroma, 0.005)) ** 0.6, 0.55, 1.45)) }, skin: 0.45 };
+}
+function compileMatch(k) {
+  const f = curve(k.match.L), pa = curve(ZONES.map((z, i) => [z, k.match.ab[i][0]])), pb = curve(ZONES.map((z, i) => [z, k.match.ab[i][1]]));
+  return (r, g, b) => {
+    const [L, A, B] = toLab(toLin(r), toLin(g), toLin(b)), l = clamp(f(L)), end = smooth(0, 0.1, L) * (1 - 0.8 * smooth(0.9, 1, L)), t = skinWeight(L, Math.hypot(A, B), deg(A, B)) * k.skin;
+    return gamut(l, mix(A * k.match.c + pa(L) * end, A, t), mix(B * k.match.c + pb(L) * end, B, t));
+  };
+}
 function bake(look, n = 33) {
-  const f = compile(look), out = new Float32Array(n ** 3 * 4);
+  const f = look.match ? compileMatch(look) : compile(look), out = new Float32Array(n ** 3 * 4);
   let i = 0;
   for (let b = 0; b < n; b++) for (let g = 0; g < n; g++) for (let r = 0; r < n; r++) {
     const c = f(r / (n - 1), g / (n - 1), b / (n - 1));
@@ -457,11 +514,35 @@ const COMMON = `#version 300 es
 precision highp float; precision highp int; precision highp sampler3D;
 uniform sampler2D uSrc; uniform float uEV, uContrast, uWarmth, uHighlights, uShadows;
 out vec4 o;
+uniform sampler2D uWho, uBack, uSmooth; uniform float uPerson, uDefocus, uSkin, uSubject, uScene, uSceneSat, uSpots; uniform vec4 uSpotA[4], uSpotB[4];
 float luma(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 vec3 toLin(vec3 c){ return mix(c / 12.92, pow((max(c, 0.0) + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)); }
 vec3 toEnc(vec3 c){ c = max(c, 0.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c)); }
+// Tăng sáng có vai mềm: vùng đã sáng không cháy, màu không lệch
+vec3 lift(vec3 c, float ev){ float e = exp2(ev); return c * e / (1.0 + max(e - 1.0, 0.0) * min(max(c.r, max(c.g, c.b)), 1.0)); }
+// Ảnh gốc sau khi làm mịn da, xoá phông, chỉnh riêng người / nền và từng vùng
+vec3 retouched(vec2 uv){
+  vec3 c = toLin(texture(uSrc, uv).rgb);
+#ifdef TOOLS
+  if (uPerson > 0.5) {
+    vec4 m = texture(uWho, uv);
+    if (uSkin > 0.0 && m.g > 0.01) { // chỉ giảm chênh lệch nhỏ (lỗ chân lông, vết thâm), giữ mắt, mày, môi, nếp lớn
+      vec3 e = toEnc(c), s = texture(uSmooth, uv).rgb, d = e - s; float keep = smoothstep(0.05, 0.16, abs(luma(d)));
+      c = mix(c, toLin(s + d * mix(1.0 - 0.72 * uSkin, 1.0, keep)), m.g);
+    }
+    if (uDefocus > 0.0) { vec4 b = texture(uBack, uv); c = mix(b.rgb, c, max(m.r, 1.0 - b.a)); }
+    c = lift(c, mix(uScene, uSubject, m.r)); c = max(mix(vec3(luma(c)), c, 1.0 + uSceneSat * (1.0 - m.r)), 0.0);
+  }
+  vec2 size = vec2(textureSize(uSrc, 0)); size /= max(size.x, size.y);
+  for (int i = 0; i < 4; i++) { if (float(i) >= uSpots) break;
+    vec4 a = uSpotA[i], b = uSpotB[i]; float w = smoothstep(a.z, a.z * 0.25, length((uv - a.xy) * size));
+    c = lift(c, b.x * w); c *= vec3(1.0 + 0.22 * b.y * w, 1.0 + 0.02 * b.y * w, 1.0 - 0.24 * b.y * w); c = max(mix(vec3(luma(c)), c, 1.0 + b.z * w), 0.0);
+  }
+#endif
+  return c;
+}
 vec3 adjusted(vec2 uv){
-  vec3 c = toLin(texture(uSrc, uv).rgb) * exp2(uEV);
+  vec3 c = retouched(uv) * exp2(uEV);
   c *= vec3(1.0 + 0.22 * uWarmth, 1.0 + 0.02 * uWarmth, 1.0 - 0.24 * uWarmth);
   float e = pow(max(luma(c), 1e-5), 1.0 / 2.2), t = clamp(e, 0.0, 1.0);
   float lift = uShadows * 0.9 * t * pow(1.0 - t, 3.0);
@@ -485,8 +566,35 @@ void main(){
   o = vec4(s / w, 1.0);
 }`;
 
+// Phông mờ: chỉ lấy mẫu ở nền nên người không bị nhoè viền ra ngoài. Đốm sáng được nhân lên như ống kính thật.
+const FS_BACK = COMMON + `
+uniform vec2 uSize; uniform float uRadius, uFoot;
+void main(){
+  vec2 uv = gl_FragCoord.xy / uSize, one = uRadius * max(uSize.x, uSize.y) / uSize;
+  float near = uFoot < 0.0 ? 1.0 : mix(0.12, 1.0, smoothstep(0.0, 0.28, abs(uv.y - uFoot))); one *= near; // mặt đất dưới chân còn nét
+  float lod = log2(max(uRadius * near * float(max(textureSize(uSrc, 0).x, textureSize(uSrc, 0).y)) / 7.0, 1.0));
+  vec3 s = vec3(0.0); float w = 0.0, room = 0.0;
+  for (int i = 0; i < 96; i++) {
+    float f = sqrt((float(i) + 0.5) / 96.0), a = float(i) * 2.399963; vec2 q = uv + vec2(cos(a), sin(a)) * f * one;
+    vec3 c = toLin(textureLod(uSrc, q, lod).rgb); float k = 1.0 - smoothstep(0.05, 0.6, texture(uWho, q).r); room += k;
+    k *= 1.0 + 7.0 * smoothstep(0.55, 1.0, luma(c)); s += c * k; w += k;
+  }
+  o = vec4(s / max(w, 1e-4), smoothstep(0.0, 2.0, room));
+}`;
+const FS_SMOOTH = COMMON + `
+uniform vec2 uSize; uniform float uRadius;
+void main(){
+  vec2 uv = gl_FragCoord.xy / uSize, one = uRadius * max(uSize.x, uSize.y) / uSize; vec3 m = texture(uSrc, uv).rgb, s = m; float w = 1.0;
+  float lod = log2(max(uRadius * float(max(textureSize(uSrc, 0).x, textureSize(uSrc, 0).y)) / 6.0, 1.0));
+  for (int i = 0; i < 56; i++) {
+    float f = sqrt((float(i) + 0.5) / 56.0), a = float(i) * 2.399963; vec3 c = textureLod(uSrc, uv + vec2(cos(a), sin(a)) * f * one, lod).rgb, d = c - m;
+    float k = exp(-dot(d, d) * 55.0 - f * f * 1.2); s += c * k; w += k;
+  }
+  o = vec4(s / w, 1.0);
+}`;
+
 const FS_MAIN = COMMON + `
-uniform sampler2D uTight, uWide, uSoft, uOver, uStamp; uniform sampler3D uLut;
+uniform sampler2D uTight, uWide, uSoft, uOver, uStamp, uDeco; uniform vec3 uSun; uniform float uHasDeco; uniform sampler3D uLut;
 uniform vec4 uRect, uStampRect; uniform float uLutSize, uCompare, uHasLut, uLutSRGB, uIntensity, uHalation, uBloom, uGrain, uMono, uChroma, uClarity;
 uniform float uFog, uLeak, uDust, uVignette, uHasOver, uHasStamp;
 const mat3 P3_SRGB = mat3(1.22494, -0.04206, -0.01964, -0.22494, 1.04206, -0.07864, 0.0, 0.0, 1.09827);
@@ -525,6 +633,15 @@ void main(){
     glow += uBloom * (0.45 * t + 0.55 * w) * 0.7;
     vec3 b = min(c, 1.0); c = max(b + glow * (1.0 - b), c);
   }
+#ifdef TOOLS
+  if (uSun.z > 0.0) { // nắng: quầng sáng từ điểm đã đặt, đi sau lưng người và viền sáng phía hướng nắng
+    vec2 k = uRect.zw / longSide, v = (uSun.xy - uv) * k; float d = length(v), who = uPerson > 0.5 ? texture(uWho, uv).r : 0.0;
+    float beam = 0.5 + 0.5 * noise(vec2(atan(v.y, v.x) * 5.0, 2.0), 51u), l = 2.2 * exp(-d * 10.0) + 0.55 * exp(-d * 3.2) * mix(1.0, beam, 0.35) + 0.06;
+    vec3 warm = mix(vec3(1.0, 0.50, 0.16), vec3(1.0, 0.86, 0.62), clamp(l - 0.35, 0.0, 1.0)) * l * uSun.z * (1.0 - 0.72 * who);
+    if (who > 0.02) { vec2 s = normalize(v + 1e-5) / k; float rim = who * (1.0 - min(texture(uWho, uv + s * 0.010).r, texture(uWho, uv + s * 0.020).r)); warm += vec3(1.0, 0.62, 0.28) * rim * uSun.z * 0.45 * exp(-d * 1.2); }
+    vec3 b = min(c, 1.0); c = max(b + warm * (1.0 - b) * 0.85, c);
+  }
+#endif
   vec3 g = clamp(toEnc(c), 0.0, 1.0);
   if (uHasLut > 0.5) {
     vec3 i = uLutSRGB > 0.5 ? clamp(toEnc(P3_SRGB * toLin(g)), 0.0, 1.0) : g;
@@ -558,6 +675,7 @@ void main(){
     if (hash(ci, 77u) < uDust * 0.07) { float x = fract(q.x * 90.0) - 0.5 - 0.25 * noise(vec2(q.y * 3.0, col), 78u); s = max(s, 0.45 * smoothstep(0.05, 0.015, abs(x)) * smoothstep(0.35, 0.65, cloud(vec2(col, q.y * 5.0)))); }
     g = mix(g, vec3(0.96, 0.94, 0.88), s * 0.8);
   }
+  if (uHasDeco > 0.5) { vec4 v = texture(uDeco, uv); g = g * (1.0 - v.a) + v.rgb; }
   if (uGrain > 0.0) {
     float cell = longSide / 2600.0; vec2 p = px / max(cell, 1.0);
     vec3 n = vec3(grain(p, 11u)); if (uMono < 0.5) n = mix(n, vec3(grain(p, 101u), grain(p, 211u), grain(p, 307u)), 0.28);
@@ -585,9 +703,9 @@ class Renderer {
     this.half = !!(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
     this.prog = { mask: this.program(FS_MASK), blur: this.program(FS_BLUR), main: this.program(FS_MAIN) };
     gl.bindVertexArray(gl.createVertexArray());
-    this.tex = {}; this.fbo = gl.createFramebuffer(); this.lut = null; this.over = this.stamp = null; this.glowSize = "";
+    this.tex = {}; this.fbo = gl.createFramebuffer(); this.lut = null; this.over = this.stamp = this.who = this.deco = null; this.glowSize = this.backKey = this.smoothKey = ""; this.age = 0;
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    this.texture("over", null, 1, 1); this.texture("stamp", null, 1, 1); this.texture("tight", null, 1, 1); this.texture("wide", null, 1, 1); this.texture("soft", null, 1, 1);
+    this.texture("over", null, 1, 1); this.texture("stamp", null, 1, 1); this.texture("tight", null, 1, 1); this.texture("wide", null, 1, 1); for (const n of ["soft", "who", "back", "smooth", "deco"]) this.texture(n, null, 1, 1);
     this.setLut({ size: 2, data: new Float32Array(32), srgb: false });
   }
   program(fs) {
@@ -615,7 +733,8 @@ class Renderer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
     for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
   }
-  setImage(canvas) { this.texture("src", canvas, 0, 0, true); this.w = canvas.width; this.h = canvas.height; }
+  setImage(canvas) { this.age++; this.texture("src", canvas, 0, 0, true); this.w = canvas.width; this.h = canvas.height; }
+  free() { for (const n of ["who", "back", "smooth", "deco"]) this.texture(n, null, 1, 1); this.who = this.deco = null; this.backKey = this.smoothKey = ""; }
   setLut(lut) {
     if (this.lut === lut) return;
     const gl = this.gl; this.lut = lut;
@@ -626,7 +745,7 @@ class Renderer {
     for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, k, gl.CLAMP_TO_EDGE);
   }
   pass(name, target, w, h, textures, values) {
-    const gl = this.gl, { p, u } = this.prog[name];
+    const gl = this.gl, { p, u } = this.prog[name] ||= this.program(name === "back" ? FS_BACK : name === "smooth" ? FS_SMOOTH : (name === "main+" ? FS_MAIN : FS_MASK).replace("300 es", "300 es\n#define TOOLS")); // bản có công cụ chân dung chỉ biên dịch khi dùng tới
     gl.bindFramebuffer(gl.FRAMEBUFFER, target ? this.fbo : null);
     if (target) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.tex[target], 0);
     gl.viewport(0, 0, w, h); gl.useProgram(p);
@@ -636,7 +755,7 @@ class Renderer {
     }
     for (const [k, v] of Object.entries(values)) if (u[k]) {
       const [loc, type] = u[k];
-      type === gl.FLOAT ? gl.uniform1f(loc, v) : type === gl.FLOAT_VEC2 ? gl.uniform2fv(loc, v) : gl.uniform4fv(loc, v);
+      type === gl.FLOAT ? gl.uniform1f(loc, v) : type === gl.FLOAT_VEC2 ? gl.uniform2fv(loc, v) : type === gl.FLOAT_VEC3 ? gl.uniform3fv(loc, v) : gl.uniform4fv(loc, v);
     }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -645,12 +764,22 @@ class Renderer {
     const { w, h } = this, f = frameBox(s.frame, w, h);
     if (this.canvas.width !== f.W || this.canvas.height !== f.H) { this.canvas.width = f.W; this.canvas.height = f.H; }
     const tone = { uEV: s.exposure, uContrast: s.contrast, uWarmth: s.warmth, uHighlights: s.highlights, uShadows: s.shadows };
+    const b = s.who ? s.body : null, extra = { uWho: "who", uBack: "back", uSmooth: "smooth" }, spots = s.spots || [], plus = s.who || spots.length || s.sun ? "+" : "";
+    Object.assign(tone, { uPerson: +!!s.who, uDefocus: b?.blur || 0, uSkin: b?.skin || 0, uSubject: b?.subject || 0, uScene: b?.scene || 0, uSceneSat: b?.fade || 0, uSpots: spots.length });
+    if (spots.length) { const pad = k => Array.from({ length: 16 }, (_, i) => k(spots[i >> 2] || {})[i % 4] || 0); tone["uSpotA[0]"] = pad(q => [q.x, 1 - q.y, q.r]); tone["uSpotB[0]"] = pad(q => [q.ev, q.warm, q.sat]); }
+    if (s.who && this.who !== s.who) { this.texture("who", s.who); this.who = s.who; this.backKey = this.smoothKey = ""; }
+    if (b && !s.compare) { // hai lớp phụ chỉ dựng lại khi ảnh hoặc mức đổi, nên kéo thanh màu vẫn nhẹ
+      const k = Math.min(1, 1280 / Math.max(w, h)), size = [Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))];
+      const make = (name, key, values) => { if (this[name + "Key"] === key) return; this[name + "Key"] = key; this.texture(name, null, ...size); this.pass(name, name, ...size, { uSrc: "src", uWho: "who" }, { uSize: size, ...values }); };
+      if (b.blur > 0) make("back", this.age + "|" + b.blur + "|" + b.foot, { uRadius: 0.003 + 0.021 * b.blur, uFoot: b.foot });
+      if (b.skin > 0) make("smooth", this.age + "|" + b.pore, { uRadius: b.pore });
+    }
     const glow = s.halation + s.bloom > 0.001, clear = Math.abs(s.clarity) > 0.001;
     if ((glow || clear) && !s.compare) {
       const k = Math.min(1, 512 / Math.max(w, h)), gw = Math.max(1, Math.round(w * k)), gh = Math.max(1, Math.round(h * k)), long = Math.max(gw, gh);
       if (this.glowSize !== gw + "x" + gh) { for (const n of ["mask", "tmp", "tight", "wide", "soft"]) this.texture(n, null, gw, gh); this.glowSize = gw + "x" + gh; }
       const blur = (all, jobs) => {
-        this.pass("mask", "mask", gw, gh, { uSrc: "src" }, { ...tone, uSize: [gw, gh], uAll: all });
+        this.pass("mask" + plus, "mask", gw, gh, { uSrc: "src", ...extra }, { ...tone, uSize: [gw, gh], uAll: all });
         for (const [n, sigma] of jobs) {
           this.pass("blur", "tmp", gw, gh, { uTex: "mask" }, { uStep: [1 / gw, 0], uSigma: sigma });
           this.pass("blur", n, gw, gh, { uTex: "tmp" }, { uStep: [0, 1 / gh], uSigma: sigma });
@@ -662,12 +791,14 @@ class Renderer {
     if (s.lut) this.setLut(s.lut);
     if (s.over && this.over !== s.over) this.texture("over", s.over);
     this.over = s.over;
+    if (s.deco && this.deco !== s.deco) this.texture("deco", s.deco);
+    this.deco = s.deco;
     let rect = [0, 0, 1, 1];
     if (s.date) { const c = dateStamp(s.date, Math.min(w, h)); this.texture("stamp", c); const m = Math.min(w, h) * 0.03; rect = [w - c.width - m, m, c.width, c.height]; }
-    this.pass("main", null, f.W, f.H, { uSrc: "src", uTight: "tight", uWide: "wide", uSoft: "soft", uOver: "over", uStamp: "stamp", uLut: "lut" }, {
+    this.pass("main" + plus, null, f.W, f.H, { uSrc: "src", uTight: "tight", uWide: "wide", uSoft: "soft", uOver: "over", uStamp: "stamp", uDeco: "deco", uLut: "lut", ...extra }, {
       ...tone, uRect: [f.x, f.y, w, h], uStampRect: rect, uCompare: +!!s.compare, uHasLut: +!!s.lut, uLutSize: this.lut.size, uLutSRGB: +(this.lut.srgb && this.p3),
       uIntensity: s.intensity, uHalation: s.halation, uBloom: s.bloom, uGrain: s.grain, uChroma: s.chroma, uClarity: s.clarity, uMono: +!!s.mono,
-      uFog: s.fog, uLeak: s.leak, uDust: s.dust, uVignette: s.vignette, uHasOver: +!!s.over, uHasStamp: +!!s.date });
+      uFog: s.fog, uLeak: s.leak, uDust: s.dust, uVignette: s.vignette, uHasOver: +!!s.over, uHasStamp: +!!s.date, uHasDeco: +!!s.deco, uSun: s.sun || [0, 0, 0] });
   }
 }
 
@@ -878,7 +1009,7 @@ async function sharpen(ai, source, w, h, factor, faces, p3, progress) {
 <script id="ui">
 {
 const $ = id => document.getElementById(id);
-const FAV = "Yêu thích", RECENT = "Gần đây", MINE = "Công thức của tôi";
+const FAV = "Yêu thích", RECENT = "Gần đây", MINE = "Công thức của tôi", OWN = "LUT của tôi";
 const GROUPS = [FAV, RECENT, MINE, "Fujifilm", "Kodak", "Thập niên 80s", "Huyền thoại", "Hoài cổ", "4 Mùa", "Hot Trend", "Tết", "Đà Lạt", "Việt Nam", "LUT của tôi"];
 const ADJUST = {
   fx: [["fog", "Sương mù"], ["leak", "Lọt sáng"], ["dust", "Bụi xước"], ["vignette", "Tối góc"], ["dao", "Hoa đào"], ["mai", "Hoa mai"], ["bokeh", "Đốm sáng"]].map(([k, n]) => ({ k, n, min: 0 })),
@@ -886,7 +1017,7 @@ const ADJUST = {
 };
 const SHARP = { k: "sharp", n: "Làm nét AI", min: 0 }; // theo từng ảnh nên không nằm trong công thức
 const TOGGLES = { fx: [["frame", "white", "Viền trắng"], ["frame", "polaroid", "Khung Polaroid"], ["stamp", true, "Ngày tháng"]], tune: [] };
-const TABS = [["film", "Màu phim"], ["fx", "Hiệu ứng"], ["tune", "Tinh chỉnh"], ["crop", "Cắt"]];
+const TABS = [["film", "Màu phim"], ["retouch", "Chân dung"], ["deco", "Trang trí"], ["fx", "Hiệu ứng"], ["tune", "Tinh chỉnh"], ["crop", "Cắt"]];
 const MAX_AREA = 16.7e6; // giới hạn canvas của Safari trên iPhone
 
 // ----- Lưu trên máy: màu đang dùng, yêu thích, gần đây, công thức riêng -----
@@ -896,20 +1027,23 @@ function readStore() {
   try { v = JSON.parse(localStorage.getItem("luminafilm")) || {}; } catch {}
   const ids = a => Array.isArray(a) ? a.filter(id => typeof id === "string") : [];
   store = { ...v, fav: ids(v.fav), recent: ids(v.recent), mine: Array.isArray(v.mine) ? v.mine.filter(m => m?.id && m.name && m.set) : [] };
+  store.match = Array.isArray(v.match) ? v.match.filter(m => m?.id && m.look?.match) : [];
+  for (const m of store.match) if (!RECIPES.some(r => r.id === m.id)) RECIPES.push({ ...m, group: OWN, lut: undefined });
   if (!store.gu) { store.fav = [...new Set([...store.fav, ...RECIPES.filter(r => r.id.startsWith("gu.")).map(r => r.id)])]; store.gu = 1; } // ghim sẵn một lần, bỏ tim thì không tự quay lại
 }
 readStore();
 const remember = () => {
   if (!S.recipe?.lut || S.recipe.look) store.id = S.recipe?.id; // LUT nhập vào không còn sau khi tải lại trang
   store.intensity = S.intensity;
-  try { localStorage.setItem("luminafilm", JSON.stringify(store)); return true; } catch { return false; }
+  try { localStorage.setItem("luminafilm", JSON.stringify(store, (k, v) => k === "lut" ? undefined : v)); return true; } catch { return false; }
 };
 const find = id => RECIPES.find(r => r.id === id);
 const home = r => store.fav.includes(r.id) ? FAV : r.group; // nhóm mở ra khi chọn màu từ gợi ý
 
 const fresh = () => ({ exposure: 0, contrast: 0, warmth: 0, highlights: 0, shadows: 0, grain: 0, glow: 0, clarity: 0, chroma: 0, fx: {}, frame: null, stamp: false });
 const NO_GEO = { ratio: "free", x: 0, y: 0, w: 1, h: 1, turn: 0, flip: false, angle: 0 };
-const S = { recipe: find(store.id) || find("dalat.mua-dong"), intensity: store.intensity ?? 100, compare: false, tab: "film", pick: { fx: "fog", tune: "exposure" }, geo: NO_GEO, sharp: 0, ...fresh() };
+const own = () => ({ body: {}, sun: null, spots: [], deco: [], erased: 0, tool: null }); // chỉ thuộc về ảnh đang mở
+const S = { recipe: find(store.id) || find("dalat.mua-dong"), intensity: store.intensity ?? 100, compare: false, tab: "film", pick: { fx: "fog", tune: "exposure" }, geo: NO_GEO, sharp: 0, brush: 12, ...fresh(), ...own() };
 S.group = home(S.recipe);
 let photo = null, view, work, viewSize = 1600, loadId = 0;
 
@@ -922,7 +1056,8 @@ function params(w, h, s = S) {
   const r = s.recipe, i = r ? s.intensity / 100 : 0, glow = s.glow / 100, a = { dao: fxAmount("dao", s), mai: fxAmount("mai", s), bokeh: fxAmount("bokeh", s) };
   const key = w / h + JSON.stringify(a);
   if (key !== overKey) { overKey = key; overCanvas = a.dao + a.mai + a.bokeh > 0.005 ? overlay(w, h, a) : null; }
-  return {
+  const b = s === S ? bodyParams() : null, mine = s === S ? { body: b, who: b?.who, sun: S.sun?.k > 0 ? [S.sun.x, 1 - S.sun.y, S.sun.k] : null, spots: S.spots.map(q => ({ ...q, ev: q.ev * 1.6 })), deco: decoLayer(w, h, Math.max(w, h) > 2000 ? 3000 : 1600) } : {};
+  return { ...mine,
     exposure: s.exposure / 50, contrast: s.contrast / 100, warmth: s.warmth / 100, highlights: s.highlights / 100, shadows: s.shadows / 100,
     lut: i > 0 ? lutOf(r) : null, intensity: i, mono: !!r?.look?.mono,
     halation: clamp((r?.halation || 0) * i + glow, 0, 1.4), bloom: clamp((r?.bloom || 0) * i + glow * 0.35, 0, 0.7), grain: clamp((r?.grain || 0) * i + s.grain / 100),
@@ -940,13 +1075,13 @@ function draw() {
   requestAnimationFrame(() => { queued = false; if (!photo) return; 
     const p = params(photo.w, photo.h);
     // Khi cắt: xem cả ảnh, tạm ẩn những thứ canh theo khung (viền, ngày, hoa, tối góc).
-    view.render(S.tab === "crop" ? { ...p, frame: null, date: null, over: null, vignette: 0, fog: 0, leak: 0, dust: 0 } : p); place();
+    view.render(S.tab === "crop" ? { ...p, frame: null, date: null, over: null, vignette: 0, fog: 0, leak: 0, dust: 0, who: null, body: null, sun: null, spots: [], deco: null } : p); place();
   });
 }
 
 // ----- Zoom, kéo, nhấn giữ -----
 const stage = $("stage"), Z = { k: 1, x: 0, y: 0 }, touches = new Map();
-let hold = 0, moved = 0, lastTap = 0;
+let painting = false, hold = 0, moved = 0, lastTap = 0;
 function place() {
   const c = $("view"), W = stage.clientWidth, H = stage.clientHeight, pad = S.tab === "crop" ? 48 : 0, fit = Math.min((W - pad) / c.width, (H - pad) / c.height), s = fit * Z.k, mx = Math.max((c.width * s - W) / 2, 0), my = Math.max((c.height * s - H) / 2, 0);
   Z.x = clamp(Z.x, -mx, mx); Z.y = clamp(Z.y, -my, my);
@@ -956,18 +1091,25 @@ function place() {
     Object.assign($("crop").style, { left: (W - cw) / 2 + g.x * cw + "px", top: (H - ch) / 2 + g.y * ch + "px", width: g.w * cw + "px", height: g.h * ch + "px" });
     $("crop").dataset.scale = cw / orient(g)[0]; // px màn hình trên mỗi px ảnh
   }
+  placePins();
+  if (!$("brush").hidden) { const f = frameOnStage(), b = $("brush"); b.style.transform = `translate(${f.x}px,${f.y}px) scale(${f.w / b.width})`; }
 }
 function zoom(k, cx, cy) {
   const b = stage.getBoundingClientRect(), ax = cx - b.left - b.width / 2, ay = cy - b.top - b.height / 2, n = clamp(k, 1, 8), q = n / Z.k;
   Z.x = ax - (ax - Z.x) * q; Z.y = ay - (ay - Z.y) * q; Z.k = n; place();
 }
 function compare(on) { clearTimeout(hold); if (S.compare === on) return; S.compare = on;
-  if (S.sharp && photo.sharp) { const c = on ? geoCanvas(photo.base, S.geo, photo.w, photo.h, 0) : photo.preview; view.setImage(c); if (on) drop0(c); } // ảnh gốc là ảnh chưa làm nét
+  if ((S.sharp && photo.sharp) || S.erased) { const c = on ? geoCanvas(photo.base, S.geo, photo.w, photo.h, 0, null, 0) : photo.preview; view.setImage(c); if (on) drop0(c); } // ảnh gốc là ảnh chưa làm nét
   tag(); draw(); }
 function tag() { const t = S.compare ? "Ảnh gốc" : photo?.sample ? "Ảnh mẫu. Chọn ảnh của bạn để bắt đầu" : ""; $("tag").textContent = t; $("tag").hidden = !t; }
 stage.addEventListener("pointerdown", e => {
-  if (S.tab === "crop" || e.target.closest("#job")) return;
+  if (S.tab === "crop" || e.target.closest("#job, .pin")) return;
   stage.setPointerCapture(e.pointerId); touches.set(e.pointerId, [e.clientX, e.clientY]); moved = 0;
+  if (S.tab === "retouch" && S.tool === "erase") { // một ngón tô, hai ngón phóng to
+    clearTimeout(eraseTimer); if (erasing) return;
+    if (touches.size === 1) { painting = true; dab(e, true); } else if (painting) { painting = false; strokes.pop(); brushUI(); place(); }
+    return;
+  }
   clearTimeout(hold); if (touches.size === 1) hold = setTimeout(() => compare(true), 180); else compare(false);
 });
 stage.addEventListener("pointermove", e => {
@@ -975,6 +1117,7 @@ stage.addEventListener("pointermove", e => {
   if (!p) return;
   const dx = e.clientX - p[0], dy = e.clientY - p[1], other = [...touches].find(t => t[0] !== e.pointerId)?.[1];
   moved += Math.hypot(dx, dy);
+  if (painting) { touches.set(e.pointerId, [e.clientX, e.clientY]); return dab(e); }
   if (other) {
     const d0 = Math.hypot(p[0] - other[0], p[1] - other[1]), d1 = Math.hypot(e.clientX - other[0], e.clientY - other[1]);
     Z.x += dx / 2; Z.y += dy / 2; if (d0 > 0) zoom(Z.k * d1 / d0, (e.clientX + other[0]) / 2, (e.clientY + other[1]) / 2);
@@ -983,6 +1126,7 @@ stage.addEventListener("pointermove", e => {
 });
 const release = e => {
   if (!touches.delete(e.pointerId)) return;
+  if (S.tab === "retouch" && S.tool === "erase") { painting = false; if (!touches.size && strokes.length) { clearTimeout(eraseTimer); eraseTimer = setTimeout(eraseNow, 700); } return; }
   const was = S.compare; compare(false);
   if (e.type === "pointerup" && !was && moved < 8 && !touches.size) {
     if (e.timeStamp - lastTap < 300) { zoom(Z.k > 1.01 ? 1 : 3, e.clientX, e.clientY); lastTap = 0; } else lastTap = e.timeStamp;
@@ -1015,16 +1159,21 @@ function fitRatio(g) { // khung lớn nhất đúng tỉ lệ, giữ tâm hiện
 }
 const turned = g => fitRatio({ ...g, turn: (g.turn + 1) % 4, x: 1 - g.y - g.h, y: g.x, w: g.h, h: g.w });
 const flipped = g => ({ ...g, flip: !g.flip, turn: (4 - g.turn) % 4, angle: -g.angle || 0, x: 1 - g.x - g.w });
-function geoCanvas(src, g, w, h, sharp = S.sharp, over = photo.sharp) {
-  const crisp = sharp && over;
-  if (!crisp && !g.turn && !g.flip && !g.angle && g.w === 1 && g.h === 1) return canvasOf(src, w, h);
-  const c = document.createElement("canvas"); c.width = w; c.height = h;
-  const x = c.getContext("2d", view.p3 ? { colorSpace: "display-p3" } : undefined), [W, H] = orient(g), s = cover(g);
-  x.imageSmoothingQuality = "high";
+function geoInto(x, g, w, h) { // đặt gốc toạ độ vào tâm ảnh gốc, đơn vị là px ảnh gốc
+  const [W, H] = orient(g), s = cover(g);
   x.scale(w / (g.w * W), h / (g.h * H)); x.translate(W / 2 - g.x * W, H / 2 - g.y * H);
   x.rotate(g.angle * Math.PI / 180); x.scale(s, s); x.rotate(g.turn * Math.PI / 2); if (g.flip) x.scale(-1, 1);
+}
+function putSource(x, src, crisp, sharp, erased) { // ảnh, lớp làm nét, rồi các miếng vá của phần đã xoá
   const put = i => x.drawImage(i, -photo.srcW / 2, -photo.srcH / 2, photo.srcW, photo.srcH);
-  put(src); if (crisp) { x.globalAlpha = sharp / 100; put(crisp); }
+  put(src); if (sharp && crisp) { x.globalAlpha = sharp / 100; put(crisp); x.globalAlpha = 1; }
+  for (const p of (photo.patches || []).slice(0, erased)) x.drawImage(p.c, p.x - photo.srcW / 2, p.y - photo.srcH / 2);
+}
+function geoCanvas(src, g, w, h, sharp = S.sharp, over = photo.sharp, erased = S.erased) {
+  if (!(sharp && over) && !erased && !g.turn && !g.flip && !g.angle && g.w === 1 && g.h === 1) return canvasOf(src, w, h);
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d", view.p3 ? { colorSpace: "display-p3" } : undefined);
+  x.imageSmoothingQuality = "high"; geoInto(x, g, w, h); putSource(x, src, over, sharp, erased);
   return c;
 }
 const drop0 = c => { if (c?.getContext) c.width = c.height = 0; }; // Safari giữ bộ nhớ canvas rất lâu nếu không tự thu về 0
@@ -1073,9 +1222,9 @@ box.addEventListener("pointerup", drop); box.addEventListener("pointercancel", d
 
 function use(source, w, h, extra) {
   stopJob(); stopStudy();
-  if (photo) { for (const k of ["base", "preview", "sharp", "sharpBase"]) drop0(photo[k]); if (photo.url) photo.source.removeAttribute("src"); }
+  if (photo) { for (const k of ["base", "preview", "sharp", "sharpBase", "mask"]) drop0(photo[k]); photo.helper?.end(); for (const q of photo.patches || []) drop0(q.c); busy(""); if (photo.url) photo.source.removeAttribute("src"); }
   photo = { source, srcW: w, srcH: h, ...extra };
-  photo.base = canvasOf(source, ...fitTo(w, h, viewSize)); S.geo = NO_GEO; S.sharp = 0; Object.assign(Z, { k: 1, x: 0, y: 0 });
+  photo.base = canvasOf(source, ...fitTo(w, h, viewSize)); S.geo = NO_GEO; S.sharp = 0; Object.assign(S, own()); strokes = []; Object.assign(Z, { k: 1, x: 0, y: 0 });
   regeo(); tag(); thumbs(); suggest();
   past = []; future = []; now = snapshot(); historyUI();
 }
@@ -1084,7 +1233,7 @@ function use(source, w, h, extra) {
 // look: những gì một công thức lưu lại. snapshot: look + khung cắt.
 const lookOf = s => ({ recipe: s.recipe?.id || null, intensity: s.intensity, ...Object.fromEntries(ADJUST.tune.map(a => [a.k, s[a.k]])), fx: Object.fromEntries(ADJUST.fx.filter(a => a.k in s.fx).map(a => [a.k, s.fx[a.k]])), frame: s.frame, stamp: s.stamp });
 const stateOf = look => ({ ...fresh(), intensity: 100, ...look, recipe: find(look.recipe) || null, fx: { ...look.fx } });
-const snapshot = () => JSON.stringify({ ...lookOf(S), geo: S.geo, sharp: S.sharp });
+const snapshot = () => JSON.stringify({ ...lookOf(S), geo: S.geo, sharp: S.sharp, body: S.body, sun: S.sun, spots: S.spots, deco: S.deco, erased: S.erased });
 let past = [], future = [], now = "";
 function commit() { // gọi sau mỗi thao tác hoàn chỉnh (thả thanh kéo, chọn màu, bật nút...)
   const next = snapshot();
@@ -1094,10 +1243,10 @@ function commit() { // gọi sau mỗi thao tác hoàn chỉnh (thả thanh kéo
 }
 function historyUI() { $("undo").disabled = !past.length; $("redo").disabled = !future.length; keepUI(); }
 function travel(from, to) {
-  if (!from.length || grab) return;
+  if (!from.length || grab || erasing) return;
   to.push(now); now = from.pop();
-  const { geo, sharp, ...look } = JSON.parse(now), moved = JSON.stringify([geo, sharp]) !== JSON.stringify([S.geo, S.sharp]);
-  Object.assign(S, stateOf(look), { geo, sharp });
+  const { geo, sharp, body, sun, spots, deco, erased, ...look } = JSON.parse(now), moved = JSON.stringify([geo, sharp, erased]) !== JSON.stringify([S.geo, S.sharp, S.erased]);
+  Object.assign(S, stateOf(look), { geo, sharp, body, sun, spots, deco, erased }); if (S.tool !== "erase") S.tool = null; strokes = [];
   if (S.recipe && !inGroup(S.group).includes(S.recipe) && S.group !== MINE) S.group = S.recipe.group;
   filmUI(); adjustUI(); historyUI(); remember();
   if (moved) { regeo(); if (S.tab !== "crop") thumbs(); } else draw();
@@ -1105,7 +1254,7 @@ function travel(from, to) {
 $("undo").onclick = () => travel(past, future);
 $("redo").onclick = () => travel(future, past);
 addEventListener("keydown", e => {
-  if (!(e.ctrlKey || e.metaKey) || e.target.type === "text" || !$("sheet").hidden || !$("naming").hidden) return;
+  if (!(e.ctrlKey || e.metaKey) || /text/.test(e.target.type) || !$("sheet").hidden || !$("naming").hidden || !$("texting").hidden) return;
   const k = e.key.toLowerCase();
   if (k === "z" || k === "y") { e.preventDefault(); k === "y" || e.shiftKey ? travel(future, past) : travel(past, future); }
 });
@@ -1118,9 +1267,11 @@ async function open(file) {
     img.src = url; await img.decode();
     if (id !== loadId) { URL.revokeObjectURL(url); return; }
     if (photo?.url) URL.revokeObjectURL(photo.url);
+    const edited = photo && !photo.sample && past.length ? structuredClone(setting()) : null;
     Object.assign(S, fresh());
     use(img, img.naturalWidth, img.naturalHeight, { url, exif: exif?.segment, date: exif?.date });
     adjustUI(); toast("");
+    if (edited) toast("Dùng lại chỉnh sửa của ảnh trước?", 8000, ["Áp dụng", () => paste(edited)]);
   } catch (e) { console.error(e); URL.revokeObjectURL(url); if (id === loadId) { toast("Không mở được ảnh này. Hãy thử ảnh JPEG, PNG hoặc HEIC khác."); resume(); } }
 }
 // Mở thư viện ảnh thì dừng AI để nhường bộ nhớ cho iOS; huỷ chọn thì chạy tiếp.
@@ -1196,8 +1347,10 @@ function patchExif(seg, w, h) {
 let result = null;
 $("save").onclick = async () => {
   const button = $("save");
+  if (erasing || photo.finding) return toast("AI đang xử lý, chờ một chút rồi lưu.");
   if (job) { job.save = true; return toast("Đang làm nét ảnh, xong sẽ tự mở phần lưu."); }
   if (S.tab === "crop") setTab("film");
+  if (needsPerson() && !photo.mask && !photo.noPerson) await ensurePerson();
   stopStudy(); button.disabled = true; toast("Đang xử lý ảnh ở độ phân giải gốc…", 0);
   await new Promise(r => setTimeout(r, 60)); // cho thông báo kịp hiện
   try {
@@ -1222,9 +1375,9 @@ $("save").onclick = async () => {
   finally { shrink(); button.disabled = false; resume(); }
 };
 // Trả bộ nhớ của ảnh full-res ngay sau khi lưu
-function shrink() { if (work.gl.isContextLost()) return; const c = canvasOf(photo.preview, ...fitTo(photo.w, photo.h, 260)); work.setImage(c); drop0(c); work.canvas.width = work.canvas.height = 1; }
+function shrink() { if (work.gl.isContextLost()) return; work.free(); const c = canvasOf(photo.preview, ...fitTo(photo.w, photo.h, 260)); work.setImage(c); drop0(c); work.canvas.width = work.canvas.height = 1; }
 $("close").onclick = () => { $("sheet").hidden = true; };
-addEventListener("keydown", e => { if (e.key === "Escape") $("sheet").hidden = $("naming").hidden = true; });
+addEventListener("keydown", e => { if (e.key === "Escape") $("sheet").hidden = $("naming").hidden = $("texting").hidden = true; });
 $("share").onclick = async () => { try { await navigator.share({ files: [result] }); } catch (e) { if (e.name !== "AbortError") toast("Không chia sẻ được. Hãy nhấn giữ vào ảnh để lưu."); } };
 
 const inFrame = window.self !== window.top;
@@ -1286,7 +1439,7 @@ function filmUI() {
   const items = inGroup(S.group), list = [null, ...items].map(r => {
     const b = el("button", { className: "film", onclick: () => r?.set ? wear(r) : choose(r) }, tileOf(r?.id || "goc"), r?.name || "Ảnh gốc"); b.dataset.id = r?.id || "goc"; return b;
   });
-  if (S.group === "LUT của tôi") list.push(el("button", { className: "film", onclick: () => $("lut-file").click() }, el("span", { textContent: "+" }), "Nhập file .cube"));
+  if (S.group === OWN) list.push(el("button", { className: "film", onclick: () => $("match-file").click() }, el("span", { textContent: "+" }), "Khớp màu từ ảnh"), el("button", { className: "film", onclick: () => $("lut-file").click() }, el("span", { textContent: "+" }), "Nhập file .cube"));
   else if (!items.length) list.push(el("p", { textContent: EMPTY[S.group] }));
   $("films").replaceChildren(...list); marks(); fill();
   $("groups").querySelector("[aria-pressed=true]").scrollIntoView({ block: "nearest", inline: "center" }); // nhóm đang chọn luôn trong tầm nhìn
@@ -1305,7 +1458,7 @@ const get = (tab, k) => tab === "fx" ? fxValue(k) : S[k];
 const show = (k, v) => k === "exposure" ? (v > 0 ? "+" : "") + (v / 50).toFixed(1) + " EV" : (v > 0 && S.tab === "tune" && k !== "sharp" ? "+" : "") + v;
 function setTab(t) {
   const was = S.tab;
-  S.tab = t; adjustUI();
+  S.tab = t; S.tool = null; adjustUI();
   if (!photo || (was === "crop") === (t === "crop")) return;
   compare(false); Object.assign(Z, { k: 1, x: 0, y: 0 }); regeo();
   if (t !== "crop" && thumbGeo !== JSON.stringify(S.geo)) thumbs();
@@ -1318,11 +1471,14 @@ function cropUI() {
   $("chips").replaceChildren(act("Xoay 90°", turned), act("Lật ngang", flipped),
     ...RATIOS.map(([k, n]) => { const b = act(n, q => fitRatio({ ...q, ratio: k })); press(b, k === g.ratio); return b; }), act("Đặt lại", () => NO_GEO));
 }
-function adjustUI() {
-  const tab = S.tab;
+function adjustUI(keepPins) {
+  const tab = S.tab; if (keepPins !== true && photo) { pinsUI(); brushUI(); place(); }
   $("tab-film").hidden = tab !== "film"; $("tab-adjust").hidden = tab === "film";
   for (const b of $("tabs").children) press(b, b.dataset.tab === tab);
   if (tab === "film") return marks();
+  knob = null; $("tab-adjust").firstElementChild.style.visibility = "";
+  if (tab === "retouch") return retouchUI();
+  if (tab === "deco") return decoUI();
   $("amount").step = tab === "crop" ? 0.5 : 1;
   if (tab === "crop") return cropUI();
   const list = tab === "tune" ? [SHARP, ...ADJUST.tune] : ADJUST[tab], cur = list.find(a => a.k === S.pick[tab]), v = get(tab, cur.k), input = $("amount");
@@ -1335,6 +1491,7 @@ function adjustUI() {
 }
 $("amount").oninput = e => {
   const tab = S.tab, k = S.pick[tab]; let v = +e.target.value;
+  if (knob) { knob.set(v); $("amount-out").textContent = (knob.min < 0 && knob.get() > 0 ? "+" : "") + knob.get(); placePins(); draw(); return; }
   if (tab === "crop") { if (Math.abs(v) < 1) v = 0; setGeo({ ...S.geo, angle: v }); $("amount-out").textContent = degrees(v); return; }
   if (tab === "tune" && Math.abs(v) < 3) v = 0; // hít nhẹ về 0
   if (tab === "fx") S.fx[k] = v; else S[k] = v;
@@ -1342,6 +1499,7 @@ $("amount").oninput = e => {
   if (k !== "sharp") draw(); else if (photo.sharp) { dragging = true; rebuild(); }
 };
 $("amount").onchange = () => {
+  if (knob) { const done = knob.done; adjustUI(); commit(); done?.(); return; }
   if (dragging) { dragging = false; rebuild(); }
   if (S.tab === "tune" && S.pick.tune === "sharp" && !photo.sharp) { const v = S.sharp; S.sharp = 0; adjustUI(); if (v && !job) crisp(v); return; }
   adjustUI(); commit();
@@ -1354,11 +1512,11 @@ function hintUI() {
   if (!hint) return;
   const auto = el("button", { textContent: "✨ Tự động", onclick: beautify }); press(auto, beautiful());
   $("why").textContent = `${hint.label}${hint.light?.note ? ", " + hint.light.note : ""} • ${hint.ai ? "Gợi ý bởi AI" : "Gợi ý theo màu ảnh"}`;
-  const kids = [auto];
+  const kids = [auto, el("button", { textContent: "Khớp màu", onclick: () => $("match-file").click() })];
   if (hint.light?.needed) { const b = el("button", { textContent: "☀ Chỉnh sáng", onclick: relight }); press(b, lightOn()); kids.push(b); }
   $("picks").replaceChildren(...kids, ...hint.ids.map(id => {
     const r = find(id), b = el("button", { textContent: r.name, onclick: () => { hint.used = true; S.group = home(r); choose(r); filmUI(); } }); press(b, S.recipe === r); return b;
-  }));
+  }), chip("Chấm điểm", score), chip("Sao chép", copySetting), ...(store.clip ? [chip("Dán", () => paste(store.clip))] : []));
 }
 // Chạm lần nữa thì bỏ chỉnh sáng
 const lightOn = () => !!hint?.light?.needed && Object.entries(hint.light.set).every(([k, v]) => S[k] === v);
@@ -1496,6 +1654,281 @@ async function crisp(amount, auto) {
   }
 }
 
+// ===== Chân dung: xoá phông, mịn da, nắng, chỉnh vùng, xoá vật. Trang trí: chữ, icon, đóng dấu. =====
+const BODY = [["blur", "Xoá phông", 0, 60], ["skin", "Mịn da", 0, 45], ["subject", "Sáng người", -100, 20], ["scene", "Sáng nền", -100, -30], ["fade", "Màu nền", -100, -50]].map(([k, n, min, first]) => ({ k, n, min, first }));
+const SPOT = [["ev", "Sáng"], ["warm", "Độ ấm"], ["sat", "Độ rực"], ["r", "Cỡ vùng"]];
+const FONTS = [["Be Vietnam Pro", 700], ["Playfair Display", 700], ["Dancing Script", 700], ["Pacifico", 400], ["Lobster", 400]];
+const INKS = ["#ffffff", "#111111", "#ffd84d", "#ff6b57", "#ffb3c7", "#7fd8c8"];
+const LOOKS = ["Bóng", "Viền", "Nền", "Trơn"];
+const ICONS = [..."❤️ 🥰 😂 😎 🥹 🔥 ✨ ⭐ 🌙 ☀️ 🌸 🌻 🍀 🍂 ❄️ 🦋 🎀 🎉 🎂 🧧 🎄 ☕ 🍜 🍻 📍 ✈️ 🚗 🛵 📷 🎧 ⚽ 🏆 👑 💯 👍 🙌".split(" ")];
+const TRENDS = ["chill thôi", "mood hôm nay", "đi để trở về", "một ngày bình yên", "Hello weekend", "good vibes only"];
+
+// ----- Tách người -----
+const needsPerson = () => Object.values(S.body).some(Boolean);
+let whoKey = "", whoData = null;
+function who() { // mặt nạ người, đã cắt xoay giống ảnh xem trước
+  if (!photo.mask) return null;
+  const key = loadId + JSON.stringify(S.geo);
+  if (key !== whoKey || whoData.photo !== photo) {
+    drop0(whoData?.canvas); const [w, h] = fitTo(photo.fullW, photo.fullH, 1024), c = geoCanvas(photo.mask, S.geo, w, h, 0, null, 0), d = c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h, view.p3 ? { colorSpace: "display-p3" } : undefined).data;
+    let foot = -1; for (let y = h - 1; y >= 0 && foot < 0; y--) { let n = 0; for (let x = 0; x < w; x++) n += d[(y * w + x) * 4] > 128; if (n > w * 0.006) foot = y; }
+    whoKey = key; whoData = { photo, canvas: c, foot: foot < 0 || foot > h * 0.97 ? -1 : 1 - foot / h }; // chân bị cắt khỏi ảnh thì mờ đều
+  }
+  return whoData;
+}
+function bodyParams() {
+  const m = needsPerson() && who(), b = S.body, face = photo.faces?.[0], g = S.geo;
+  if (!m) return null;
+  return { who: m.canvas, blur: (b.blur || 0) / 100, skin: (b.skin || 0) / 100, subject: (b.subject || 0) / 80, scene: (b.scene || 0) / 60, fade: (b.fade || 0) / 100, foot: m.foot, pore: clamp((face ? face.h * 0.055 : 0.006) / Math.max(g.w, g.h), 0.003, 0.016) };
+}
+// Tạm dừng AI đang chạy ngầm để không dùng hai mô hình cùng lúc
+function yieldAI() { stopStudy(); if (job) { halted = job.again; stopJob(); } }
+const busy = text => { $("job").firstChild.textContent = text; $("job").hidden = !text; $("job-stop").hidden = !!text; };
+async function ensurePerson() {
+  const p = photo;
+  if (p.mask || p.noPerson) return !!p.mask;
+  if (p.finding) return p.finding;
+  return p.finding = (async () => {
+    let ai = null, ok = false;
+    try {
+      yieldAI(); busy("AI đang tách người khỏi nền…"); ai = helper(); p.helper = ai;
+      const [w, h] = fitTo(p.srcW, p.srcH, 1024), c = canvasOf(p.base, w, h), space = view.p3 ? { colorSpace: "display-p3" } : undefined;
+      const m = await ai.ask("person", c.getContext("2d").getImageData(0, 0, w, h)); drop0(c);
+      if (photo !== p) return false;
+      if (!m) { p.noPerson = true; toast("Không thấy người trong ảnh này. Hãy dùng “Vùng” để chỉnh riêng từng chỗ."); }
+      else { const q = document.createElement("canvas"); q.width = w; q.height = h; q.getContext("2d", space).putImageData(new ImageData(m.data, w, h, space), 0, 0); p.mask = q; ok = true; }
+    } catch (e) { if (photo === p) { console.warn("Tách người lỗi:", e); toast("Chưa tải được AI tách người. Kiểm tra mạng rồi thử lại."); } }
+    finally { ai?.end(); p.finding = null; if (photo === p) { busy(""); resume(); } }
+    return ok;
+  })();
+}
+
+// ----- Vị trí trên ảnh: u, v từ 0 đến 1, gốc ở góc trái trên -----
+function frameOnStage() {
+  const c = $("view"), f = frameBox(S.frame, photo.w, photo.h), W = stage.clientWidth, H = stage.clientHeight, s = Math.min(W / c.width, H / c.height) * Z.k;
+  return { x: (W - c.width * s) / 2 + Z.x + f.x * s, y: (H - c.height * s) / 2 + Z.y + (f.H - f.y - photo.h) * s, w: photo.w * s, h: photo.h * s };
+}
+const pins = $("pins");
+function pinsUI() { // nút tròn cho nắng và vùng, khung chữ nhật cho chữ và icon
+  const list = S.tab === "retouch" && S.tool !== "erase" ? [...(S.sun ? [["sun", S.sun]] : []), ...S.spots.map((q, i) => ["spot" + i, q])] : S.tab === "deco" ? S.deco.map((q, i) => ["deco" + i, q]) : [];
+  pins.replaceChildren(...list.map(([id, q]) => {
+    const b = el("button", { className: id.startsWith("deco") ? "pin wide" : "pin", ariaLabel: id === "sun" ? "Vị trí nắng" : id.startsWith("spot") ? "Vùng " + (+id.slice(4) + 1) : "Chữ hoặc icon", textContent: id === "sun" ? "☀" : id.startsWith("spot") ? +id.slice(4) + 1 : "" });
+    press(b, S.tool === id); b.obj = q;
+    let from = null;
+    b.onpointerdown = e => { e.stopPropagation(); b.setPointerCapture(e.pointerId); from = [e.clientX, e.clientY, q.x, q.y]; if (S.tool !== id) { S.tool = id; for (const o of pins.children) press(o, o === b); adjustUI(true); } };
+    b.onpointermove = e => { if (!from) return; const f = frameOnStage(); q.x = clamp(from[2] + (e.clientX - from[0]) / f.w); q.y = clamp(from[3] + (e.clientY - from[1]) / f.h); place(); draw(); };
+    b.onpointerup = b.onpointercancel = () => { if (from) { from = null; commit(); } };
+    return b;
+  })); placePins();
+}
+function placePins() {
+  if (!pins.children.length) return;
+  const f = frameOnStage(), short = Math.min(f.w, f.h);
+  for (const b of pins.children) {
+    const q = b.obj; b.style.left = f.x + q.x * f.w + "px"; b.style.top = f.y + q.y * f.h + "px";
+    if (b.classList.contains("wide")) { const [w, h] = itemSize(q, short); b.style.width = Math.max(w, 44) + "px"; b.style.height = Math.max(h, 44) + "px"; b.style.transform = `translate(-50%,-50%) rotate(${q.rot || 0}deg)`; }
+  }
+}
+
+// ----- Chữ, icon, logo -----
+const pen = document.createElement("canvas").getContext("2d"), logos = new Map();
+const fontOf = (q, px) => q.icon ? `${px}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif` : `${FONTS[q.font || 0][1]} ${px}px "${FONTS[q.font || 0][0]}", -apple-system, sans-serif`;
+function itemSize(q, short) {
+  const px = q.size / 100 * short;
+  if (q.logo) { const i = logos.get(q.logo); return i ? [px * 2, px * 2 * i.naturalHeight / i.naturalWidth] : [px * 2, px]; }
+  pen.font = fontOf(q, px); const lines = q.t.split("\n");
+  return [Math.max(...lines.map(l => pen.measureText(l).width)) + px * 0.5, px * 1.28 * lines.length + px * 0.2];
+}
+let decoKey = "", decoCanvas = null, fontTick = 0;
+function decoLayer(w, h, cap) {
+  if (!S.deco.length) return null;
+  const [W, H] = fitTo(w, h, cap), key = JSON.stringify([W, H, fontTick, S.deco]);
+  if (key === decoKey) return decoCanvas;
+  const c = document.createElement("canvas"), x = c.getContext("2d"), short = Math.min(W, H); c.width = W; c.height = H;
+  for (const q of S.deco) {
+    const px = q.size / 100 * short, [bw, bh] = itemSize(q, short);
+    x.save(); x.translate(q.x * W, q.y * H); x.rotate((q.rot || 0) * Math.PI / 180); x.globalAlpha = (q.alpha ?? 100) / 100;
+    if (q.logo) { const i = logos.get(q.logo); if (i) x.drawImage(i, -bw / 2, -bh / 2, bw, bh); }
+    else {
+      const look = q.icon ? "Trơn" : LOOKS[q.look || 0], ink = INKS[q.ink || 0], anti = q.ink === 1 ? "#ffffff" : "#111111", lines = q.t.split("\n");
+      x.font = fontOf(q, px); x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round";
+      if (look === "Nền") { x.fillStyle = ink; x.beginPath(); x.roundRect ? x.roundRect(-bw / 2, -bh / 2, bw, bh, px * 0.22) : x.rect(-bw / 2, -bh / 2, bw, bh); x.fill(); }
+      if (look === "Bóng") { x.shadowColor = q.ink === 1 ? "#fff9" : "#000a"; x.shadowBlur = px * 0.18; x.shadowOffsetY = px * 0.03; }
+      lines.forEach((l, i) => { const y = (i - (lines.length - 1) / 2) * px * 1.28; if (look === "Viền") { x.strokeStyle = anti; x.lineWidth = px * 0.16; x.strokeText(l, 0, y); } x.fillStyle = look === "Nền" ? anti : ink; x.fillText(l, 0, y); });
+    }
+    x.restore();
+  }
+  drop0(decoCanvas); decoKey = key; return decoCanvas = c;
+}
+const loadFont = q => { if (!q.icon && !q.logo) document.fonts.load(fontOf(q, 20), q.t + "aăđơ").then(() => { fontTick++; draw(); placePins(); }).catch(() => {}); };
+function loadLogo(key) { if (logos.has(key)) return; const i = new Image(); logos.set(key, i); i.onload = () => { fontTick++; draw(); placePins(); }; i.src = key === "mine" ? store.logo : ""; }
+function addItem(q) { S.deco = [...S.deco, { x: 0.5, y: 0.5, size: 9, rot: 0, ...q }]; S.tool = "deco" + (S.deco.length - 1); loadFont(q); adjustUI(); draw(); commit(); }
+let writing = null; // món đang sửa chữ, null = thêm mới, "sign" = đóng dấu
+function write(target) {
+  writing = target; $("words").value = target === "sign" ? store.sign || "" : target?.t || ""; $("words-title").textContent = target === "sign" ? "Tên để đóng dấu" : "Nội dung chữ";
+  $("texting").hidden = false; $("words").focus(); $("words").select();
+}
+$("texting-cancel").onclick = () => { $("texting").hidden = true; };
+$("texting-form").onsubmit = e => {
+  e.preventDefault(); const t = $("words").value.trim();
+  if (!t) return $("words").focus();
+  $("texting").hidden = true; $("words").blur();
+  if (writing === "sign") { store.sign = t; remember(); addItem(SIGN(t)); }
+  else if (writing) { writing.t = t; loadFont(writing); adjustUI(); draw(); commit(); }
+  else addItem({ t });
+};
+const SIGN = t => ({ t, font: 2, size: 5, x: clamp(0.95 - t.length * 0.012, 0.5, 0.88), y: 0.95, alpha: 85 });
+$("logo-file").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try {
+    const i = new Image(), url = URL.createObjectURL(f); i.src = url; await i.decode();
+    const c = document.createElement("canvas"); [c.width, c.height] = fitTo(i.naturalWidth, i.naturalHeight, 480); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    store.logo = c.toDataURL("image/png"); logos.delete("mine"); if (!remember()) toast("Logo này chỉ dùng được trong lần mở này.");
+    loadLogo("mine"); addItem({ logo: "mine", size: 9, x: 0.86, y: 0.92, alpha: 90 });
+  } catch { toast("Không đọc được logo này."); }
+};
+
+// ----- Thanh công cụ -----
+let knob = null; // thanh trượt đang điều khiển gì
+const chip = (text, onclick, on) => { const b = el("button", { textContent: text, onclick }); if (on !== undefined) press(b, on); return b; };
+const back = () => chip("‹ Quay lại", () => { S.tool = null; adjustUI(); });
+function setKnob(k) {
+  knob = k; const i = $("amount"); $("tab-adjust").firstElementChild.style.visibility = k ? "" : "hidden";
+  if (!k) return;
+  i.step = 1; i.min = k.min; i.max = k.max ?? 100; i.value = k.get(); $("amount-label").textContent = k.n; $("amount-out").textContent = k.text?.(k.get()) ?? (k.min < 0 && k.get() > 0 ? "+" : "") + k.get();
+}
+function retouchUI() {
+  const t = S.tool, chips = [];
+  if (t === "erase") {
+    setKnob({ n: "Cỡ cọ", min: 2, max: 40, get: () => S.brush, set: v => { S.brush = v; } });
+    chips.push(back(), el("p", { textContent: "Tô kín vật cần xoá rồi nhấc tay. Chụm hai ngón để phóng to." }));
+  } else if (t?.startsWith("spot") && S.spots[+t.slice(4)]) {
+    const q = S.spots[+t.slice(4)], at = SPOT.find(s => s[0] === S.pick.spot) || SPOT[0], [k, n] = at;
+    setKnob(k === "r" ? { n, min: 8, max: 100, get: () => Math.round(q.r * 100), set: v => { q.r = v / 100; } } : { n: `Vùng ${+t.slice(4) + 1}: ${n}`, min: -100, get: () => Math.round(q[k] * 100), set: v => { q[k] = v / 100; } });
+    chips.push(back(), ...SPOT.map(s => chip(s[1], () => { S.pick.spot = s[0]; adjustUI(); }, s === at)), chip("Xoá vùng", () => { S.spots = S.spots.filter(o => o !== q); S.tool = null; adjustUI(); draw(); commit(); }));
+  } else {
+    const cur = t === "sun" && S.sun ? null : BODY.find(b => b.k === t);
+    if (t === "sun" && S.sun) setKnob({ n: "Nắng (kéo ☀ trên ảnh)", min: 0, get: () => Math.round(S.sun.k * 100), set: v => { S.sun.k = v / 100; } });
+    else setKnob(cur ? { n: cur.n, min: cur.min, get: () => S.body[cur.k] || 0, set: v => { S.body = { ...S.body, [cur.k]: Math.abs(v) < 3 ? 0 : v }; }, done: () => needsPerson() && ensurePerson().then(draw) } : null);
+    chips.push(...BODY.map(b => { const v = S.body[b.k], c = chip(b.n, () => useBody(b), t === b.k); if (v) c.append(el("b", { textContent: (v > 0 && b.min < 0 ? "+" : "") + v })); return c; }),
+      chip("☀ Nắng", () => { S.sun ||= { x: 0.8, y: 0.14, k: 0.6 }; S.tool = "sun"; adjustUI(); draw(); commit(); }, !!S.sun && t === "sun"),
+      ...S.spots.map((q, i) => chip("Vùng " + (i + 1), () => { S.tool = "spot" + i; adjustUI(); })),
+      ...(S.spots.length < 4 ? [chip("+ Vùng", () => { S.spots = [...S.spots, { x: 0.5, y: 0.4, r: 0.28, ev: 0.35, warm: 0, sat: 0 }]; S.tool = "spot" + (S.spots.length - 1); adjustUI(); draw(); commit(); })] : []),
+      chip("Xoá vật thừa", () => { if (S.frame) { S.frame = null; toast("Tạm bỏ viền khung để tô cho đúng chỗ."); } S.tool = "erase"; adjustUI(); draw(); }),
+      chip("Đặt lại", () => { const patched = S.erased; Object.assign(S, { body: {}, sun: null, spots: [], tool: null, erased: 0 }); adjustUI(); if (patched) { rebuild(); thumbs(); } draw(); commit(); }));
+  }
+  $("chips").replaceChildren(...chips);
+}
+async function useBody(b) {
+  const p = photo; S.tool = b.k; adjustUI();
+  if (!await ensurePerson() || photo !== p) return;
+  if (!S.body[b.k]) { S.body = { ...S.body, [b.k]: b.first }; commit(); }
+  if (S.tab === "retouch") adjustUI(); draw();
+}
+function decoUI() {
+  const t = S.tool, q = t?.startsWith("deco") && S.deco[+t.slice(4)], chips = [];
+  if (q) {
+    const list = [["size", "Cỡ", 2, 40], ["rot", "Xoay", -180, 180], ["alpha", "Độ rõ", 10, 100]], at = list.find(k => k[0] === S.pick.deco) || list[0], next = (k, n) => () => { q[k] = ((q[k] || 0) + 1) % n; if (k === "font") loadFont(q); adjustUI(); draw(); commit(); };
+    setKnob({ n: at[1], min: at[2], max: at[3], get: () => q[at[0]] ?? 100, set: v => { q[at[0]] = at[0] === "rot" && Math.abs(v) < 4 ? 0 : v; } });
+    chips.push(back(), ...list.map(k => chip(k[1], () => { S.pick.deco = k[0]; adjustUI(); }, k === at)));
+    if (q.t && !q.icon) {
+      chips.push(chip("Sửa chữ", () => write(q)), chip("Kiểu: " + FONTS[q.font || 0][0], next("font", FONTS.length)), chip("Dạng: " + LOOKS[q.look || 0], next("look", LOOKS.length)));
+      const ink = chip("Màu chữ", next("ink", INKS.length)); ink.prepend(Object.assign(el("i", { className: "ink" }), {})); ink.firstChild.style.background = INKS[q.ink || 0]; chips.push(ink);
+    }
+    chips.push(chip("Xoá", () => { S.deco = S.deco.filter(o => o !== q); S.tool = null; adjustUI(); draw(); commit(); }));
+  } else if (t === "icons") {
+    setKnob(null); chips.push(back(), ...ICONS.map(i => { const b = chip(i, () => addItem({ t: i, icon: true, size: 14 })); b.className = "emoji"; return b; }), ...TRENDS.map((w, i) => chip(w, () => addItem({ t: w, font: 2 + i % 3, look: i % 2 }))));
+  } else {
+    setKnob(null);
+    chips.push(chip("+ Thêm chữ", () => write(null)), chip("Icon & chữ trend", () => { S.tool = "icons"; adjustUI(); }), chip("Đóng dấu tên", () => store.sign ? addItem(SIGN(store.sign)) : write("sign")), ...(store.sign ? [chip("Đổi tên", () => write("sign"))] : []),
+      chip("Đóng dấu logo", () => { if (store.logo) { loadLogo("mine"); addItem({ logo: "mine", size: 9, x: 0.86, y: 0.92, alpha: 90 }); } else $("logo-file").click(); }), ...(store.logo ? [chip("Đổi logo", () => $("logo-file").click())] : []));
+    if (S.deco.length) chips.push(chip("Xoá hết", () => { S.deco = []; adjustUI(); draw(); commit(); }), el("p", { textContent: "Chạm vào chữ hoặc icon trên ảnh để chỉnh, kéo để dời." }));
+  }
+  $("chips").replaceChildren(...chips);
+}
+
+// ----- Xoá vật thừa -----
+// Nét tô lưu theo toạ độ ảnh gốc, nên cắt hay xoay vẫn đúng chỗ. Phần đã xoá là miếng vá đè lên ảnh, vì vậy hoàn tác được.
+let strokes = [], eraseTimer = 0, erasing = false;
+const toSource = () => { const x = document.createElement("canvas").getContext("2d"); geoInto(x, S.geo, photo.w, photo.h); return x.getTransform().inverse(); };
+function brushUI() {
+  const c = $("brush"), on = S.tab === "retouch" && S.tool === "erase"; c.hidden = !on;
+  if (!on) { strokes = []; clearTimeout(eraseTimer); return; }
+  c.width = photo.w / 2; c.height = photo.h / 2; const x = c.getContext("2d"); x.clearRect(0, 0, c.width, c.height);
+  x.scale(0.5, 0.5); geoInto(x, S.geo, photo.w, photo.h); x.translate(-photo.srcW / 2, -photo.srcH / 2); x.strokeStyle = x.fillStyle = "#ff4d4d"; paintStrokes(x, 0);
+}
+function paintStrokes(x, grow) {
+  x.lineCap = x.lineJoin = "round";
+  for (const s of strokes) { x.lineWidth = s.r * 2 + grow; x.beginPath(); s.pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); if (s.pts.length === 1) x.lineTo(s.pts[0][0] + 0.01, s.pts[0][1]); x.stroke(); }
+}
+function dab(e, start) {
+  const f = frameOnStage(), b = stage.getBoundingClientRect(), u = (e.clientX - b.left - f.x) / f.w, v = (e.clientY - b.top - f.y) / f.h, m = toSource(), q = m.transformPoint({ x: u * photo.w, y: v * photo.h }), at = [q.x + photo.srcW / 2, q.y + photo.srcH / 2];
+  if (start) strokes.push({ r: S.brush / 2 / f.w * photo.w * Math.hypot(m.a, m.b) * 1.6, pts: [at] }); else strokes.at(-1)?.pts.push(at);
+  brushUI(); place();
+}
+async function eraseNow() {
+  const p = photo;
+  if (erasing || !strokes.length) return;
+  let x0 = Infinity, y0 = Infinity, x1 = 0, y1 = 0;
+  for (const s of strokes) for (const [a, b] of s.pts) { x0 = Math.min(x0, a - s.r); y0 = Math.min(y0, b - s.r); x1 = Math.max(x1, a + s.r); y1 = Math.max(y1, b + s.r); }
+  x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(p.srcW, x1); y1 = Math.min(p.srcH, y1);
+  if (x1 - x0 < 1 || y1 - y0 < 1) { strokes = []; return brushUI(); }
+  erasing = true; let ai = null;
+  try {
+    yieldAI(); busy("Đang xoá vật thừa…"); ai = helper(); p.helper = ai;
+    // Lấy thêm vùng xung quanh làm chất liệu để lấp
+    const pad = Math.max(x1 - x0, y1 - y0) * 0.9 + Math.max(p.srcW, p.srcH) * 0.04; x0 = Math.max(0, Math.floor(x0 - pad)); y0 = Math.max(0, Math.floor(y0 - pad)); x1 = Math.min(p.srcW, Math.ceil(x1 + pad)); y1 = Math.min(p.srcH, Math.ceil(y1 + pad));
+    const k = Math.max(1, Math.ceil(Math.max(x1 - x0, y1 - y0) / 300)), W = Math.floor((x1 - x0) / k), H = Math.floor((y1 - y0) / k), space = view.p3 ? { colorSpace: "display-p3" } : undefined, make = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c.getContext("2d", { ...space, willReadFrequently: true }); };
+    const c = make(W * k, H * k); c.translate(p.srcW / 2 - x0, p.srcH / 2 - y0); putSource(c, p.source, p.sharp, S.sharp, S.erased);
+    const m = make(W, H); m.scale(1 / k, 1 / k); m.translate(-x0, -y0); m.strokeStyle = "#fff"; paintStrokes(m, 3 * k);
+    const a = m.getImageData(0, 0, W, H).data, hole = new Uint8Array(W * H); for (let i = 0; i < hole.length; i++) hole[i] = a[i * 4 + 3] > 40 ? 1 : 0;
+    const out = await ai.ask("erase", { image: c.getImageData(0, 0, W * k, H * k, space), hole, k });
+    if (photo !== p) return;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.putImageData(out, 0, 0); c.globalCompositeOperation = "destination-in"; c.imageSmoothingQuality = "high"; c.drawImage(m.canvas, 0, 0, W * k, H * k); drop0(m.canvas);
+    p.patches = [...(p.patches || []).slice(0, S.erased), { c: c.canvas, x: x0, y: y0 }]; S.erased = p.patches.length; strokes = [];
+    regeo(); commit(); brushUI();
+  } catch (e) { if (photo === p) { console.warn("Xoá vật lỗi:", e); strokes = []; brushUI(); toast(/quá lớn/.test(e.message) ? "Vùng tô quá lớn. Hãy tô từng phần nhỏ hơn." : "Chưa xoá được. Hãy thử lại."); } }
+  finally { ai?.end(); erasing = false; if (photo === p) { busy(""); resume(); } }
+}
+
+// ----- Khớp màu theo ảnh mẫu -----
+const pixels = (src, w, h) => { const [a, b] = fitTo(w, h, 180), c = document.createElement("canvas"); c.width = a; c.height = b; const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, a, b); return x.getImageData(0, 0, a, b).data; };
+$("match-file").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  const url = URL.createObjectURL(f), i = new Image();
+  try {
+    i.src = url; await i.decode();
+    const look = matchLook(measureTone(pixels(photo.preview, photo.w, photo.h)), measureTone(pixels(i, i.naturalWidth, i.naturalHeight))), n = store.match.reduce((m, r) => Math.max(m, +r.name.match(/\d+$/)?.[0] || 0), 0) + 1;
+    const r = { id: "match-" + Date.now(), name: "Khớp màu " + n, group: OWN, look };
+    const keep = new Set([...store.fav, ...store.recent, ...store.mine.map(m => m.set.recipe)]); let spare = 11; // giữ 12 màu mới nhất và mọi màu đang được dùng ở nơi khác
+    store.match = [r, ...store.match.filter(m => keep.has(m.id) || spare-- > 0)]; RECIPES.push(r);
+    S.group = OWN; S.intensity = 100; if (S.tab !== "film") setTab("film"); choose(r); filmUI(); $("films").scrollLeft = 0;
+    toast("Đã lấy tông màu từ ảnh mẫu. Kéo Cường độ nếu muốn nhẹ hơn.");
+  } catch (err) { console.warn(err); toast("Không đọc được ảnh mẫu này."); } finally { URL.revokeObjectURL(url); }
+};
+
+// ----- Sao chép chỉnh sửa sang ảnh khác, chấm điểm -----
+const setting = () => ({ ...lookOf(S), body: S.body, sun: S.sun, deco: S.deco.filter(q => q.logo || !q.icon) });
+function copySetting() { store.clip = setting(); toast(remember() ? "Đã sao chép chỉnh sửa. Mở ảnh khác rồi chạm “Dán”." : "Đã sao chép, dùng được đến khi đóng trang."); hintUI(); }
+function paste(c) {
+  const { body = {}, sun = null, deco = [], ...look } = structuredClone(c); Object.assign(S, stateOf(look), { body, sun, deco, tool: null });
+  if (S.recipe) S.group = home(S.recipe);
+  deco.forEach(q => q.logo ? store.logo && loadLogo(q.logo) : loadFont(q)); filmUI(); adjustUI(); draw(); remember(); commit();
+  if (needsPerson()) ensurePerson().then(draw);
+}
+async function score() {
+  const p = photo; let ai = null;
+  try {
+    yieldAI(); busy("AI đang chấm điểm…"); ai = helper(); const read = el("canvas", { width: 224, height: 224 }).getContext("2d", { willReadFrequently: true });
+    const mark = c => { read.drawImage(c, 0, 0, 224, 224); return ai.ask("taste", read.getImageData(0, 0, 224, 224)); };
+    const was = await mark(photo.preview); view.render(params(photo.w, photo.h)); const now = await mark($("view")), n = v => v.toLocaleString("vi", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    if (photo === p) toast(`Điểm thẩm mỹ AI: ${n(now)}/10, ảnh gốc ${n(was)}. Ảnh đẹp thường được 5,5 đến 7.`, 7000);
+  } catch (e) { if (photo === p) { console.warn(e); toast("Chưa chấm điểm được. Kiểm tra mạng rồi thử lại."); } }
+  finally { ai?.end(); if (photo === p) { busy(""); resume(); } }
+}
+
 // Ảnh nhỏ: chỉ vẽ nhóm đang mở, mỗi khung hình một màu. Nhóm khác vẽ khi được mở tới.
 let thumbRun = 0, thumbGeo = "", thumbSet = 0;
 const painted = new Map(); // id → đời ảnh đã vẽ
@@ -1525,7 +1958,7 @@ function paint(r) {
 
 async function addLut(file) {
   try {
-    const lut = parseCube(await file.text()), r = { id: "cube-" + Date.now(), name: file.name.replace(/\.cube$/i, ""), group: "LUT của tôi", lut };
+    const lut = parseCube(await file.text()), r = { id: "cube-" + Date.now(), name: file.name.replace(/\.cube$/i, ""), group: OWN, lut };
     RECIPES.push(r); paint(r); S.group = r.group; choose(r); filmUI();
   } catch (e) { toast(e.message); }
 }

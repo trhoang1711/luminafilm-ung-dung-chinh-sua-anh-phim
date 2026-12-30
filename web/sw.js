@@ -10,7 +10,7 @@ self.addEventListener("activate", e => e.waitUntil(caches.keys()
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
-  const vendor = url.pathname.includes("/vendor/");
+  const vendor = /\/(vendor|fonts)\//.test(url.pathname); // ít đổi: tải một lần rồi dùng lại
   e.respondWith((async () => {
     const cache = await caches.open(vendor ? VENDOR : PAGE), hit = await cache.match(e.request, { ignoreSearch: true });
     if (vendor && hit) return hit;
